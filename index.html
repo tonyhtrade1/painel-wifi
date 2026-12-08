@@ -330,15 +330,17 @@ function statusCamp(c) {
 }
 function nomesLocais(c) { if (c.locais === "todos") return "Todos os locais"; return (c.locais || []).map(function (id) { var L = S.locais.find(function (x) { return x.id === id; }); return L ? L.nome : id; }).join(", ") || "Nenhum local"; }
 function fmtD(s) { return s ? s.split("-").reverse().join("/") : ""; }
+function ehVideo(f) { return /\.mp4$/i.test(f); }
+function miniatura(src, video) { return video ? '<div class="thumb" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac);text-align:center">▶<br>vídeo</div>' : '<img class="thumb" loading="lazy" src="' + src + '">'; }
 function arqs(c) { return c.arquivos && c.arquivos.length ? c.arquivos : (c.arquivo ? [c.arquivo] : []); }
 function noAr(c) { var h = hoje(); return !c.pausada && !(c.inicio && h < c.inicio) && !(c.fim && h > c.fim); }
 function slidesHoje(lid) { var n = 0; campsDoLocal(lid).forEach(function (c) { if (noAr(c)) n += arqs(c).length; }); return n; }
 var filtroLocal = "";
 function cardCamp(c) {
   var st = statusCamp(c), a = arqs(c);
-  var thumbs = a.slice(0, 3).map(function (f) { return '<img class="thumb" loading="lazy" src="' + rawUrl("dados/img/" + f) + '">'; }).join("") + (a.length > 3 ? '<span class="muted" style="align-self:center">+' + (a.length - 3) + '</span>' : "");
+  var thumbs = a.slice(0, 3).map(function (f) { return miniatura(rawUrl("dados/img/" + f), ehVideo(f)); }).join("") + (a.length > 3 ? '<span class="muted" style="align-self:center">+' + (a.length - 3) + '</span>' : "");
   return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + thumbs + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " imagem" : " imagens") + '</div>' +
+    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + (a.some(ehVideo) ? " (com vídeo)" : "") + '</div>' +
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (c.locais === "todos" ? " · em todos os locais" : "") + '</div>' +
     '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
 }
@@ -373,6 +375,41 @@ function prepararImagem(file) {
     img.src = url;
   });
 }
+function prepararVideo(file) {
+  return new Promise(function (ok, erro) {
+    var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
+    v.onerror = function () { erro(new Error("Não consegui abrir o vídeo " + file.name + ". Use MP4.")); };
+    v.onloadedmetadata = function () {
+      if (v.duration > 10.5) { erro(new Error("O vídeo tem " + Math.round(v.duration) + " s. O máximo é 10 s.")); return; }
+      var tipos = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"], tipo = null;
+      if (window.MediaRecorder) for (var i = 0; i < tipos.length; i++) if (MediaRecorder.isTypeSupported(tipos[i])) { tipo = tipos[i]; break; }
+      if (!tipo) {
+        if (/mp4/.test(file.type) && file.size <= 1600000) { var fr0 = new FileReader(); fr0.onload = function () { ok({ data: fr0.result, ext: "mp4" }); }; fr0.readAsDataURL(file); return; }
+        erro(new Error("Este navegador não converte vídeo. Use o Chrome atualizado no computador, ou envie um MP4 de até 1,5 MB.")); return;
+      }
+      var W = 540, H = 960, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
+      var rec = new MediaRecorder(cv.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 900000 }), partes = [];
+      rec.ondataavailable = function (e) { if (e.data.size) partes.push(e.data); };
+      rec.onstop = function () {
+        var blob = new Blob(partes, { type: "video/mp4" }), fr = new FileReader();
+        fr.onload = function () { URL.revokeObjectURL(v.src); ok({ data: fr.result, ext: "mp4", kb: Math.round(blob.size / 1024) }); };
+        fr.readAsDataURL(blob);
+      };
+      function desenha() {
+        x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+        var r = Math.min(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
+        x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+        if (!v.ended && !v.paused) requestAnimationFrame(desenha);
+      }
+      v.onended = function () { setTimeout(function () { rec.stop(); }, 100); };
+      rec.start(250); v.play().then(desenha).catch(function (e) { erro(e); });
+    };
+  });
+}
+function prepararMidia(file) {
+  if (/^video\//.test(file.type)) return prepararVideo(file);
+  return prepararImagem(file).then(function (d) { return { data: d, ext: "jpg" }; });
+}
 window.editarCamp = function (id, localPadrao) {
   var c = S.camps.find(function (x) { return x.id === id; }) || { id: "", nome: "", cliente: "", inicio: hoje(), fim: "", locais: localPadrao ? [localPadrao] : "todos" };
   var todos = c.locais === "todos";
@@ -381,13 +418,13 @@ window.editarCamp = function (id, localPadrao) {
   modal('<h2>' + (id ? "Editar anunciante" : "Novo anunciante") + '</h2>' +
     campo("c-cli", "Anunciante", c.cliente, 'placeholder="Ex.: Ice Cold Beer"') + campo("c-nome", "Nome da campanha", c.nome, 'placeholder="Ex.: Copão de verão"') +
     '<div class="row"><div>' + campo("c-ini", "Início", c.inicio, 'type="date"') + '</div><div>' + campo("c-fim", "Fim (vazio = sem fim)", c.fim, 'type="date"') + '</div></div>' +
-    '<label>Imagens (verticais, de preferência 1080×1920). Pode escolher várias de uma vez.</label><input type="file" id="c-img" accept="image/*" multiple>' +
+    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som. Pode escolher vários de uma vez.</label><input type="file" id="c-img" accept="image/*,video/mp4,video/*" multiple><div id="c-conv" class="muted"></div>' +
     '<div id="c-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>' +
     '<label>Mostrar em</label><div class="chk"><label><input type="checkbox" id="c-todos"' + (todos ? " checked" : "") + '>Todos os locais (inclusive os novos)</label>' + chk + '</div>' +
     '<div class="acts"><button class="btn" id="c-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="c-del" style="margin-left:auto">Excluir</button>' : "") + '</div>');
   function prev() {
-    var h = atuais.map(function (f, i) { return '<div style="position:relative"><img class="thumb" src="' + rawUrl("dados/img/" + f) + '"><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button></div>'; }).join("") +
-      novas.map(function (d, i) { return '<div style="position:relative"><img class="thumb" src="' + d + '"><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button></div>'; }).join("");
+    var h = atuais.map(function (f, i) { return '<div style="position:relative">' + miniatura(rawUrl("dados/img/" + f), ehVideo(f)) + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button></div>'; }).join("") +
+      novas.map(function (d, i) { return '<div style="position:relative">' + (d.ext === "mp4" ? '<video class="thumb" muted autoplay loop playsinline src="' + d.data + '"></video>' : '<img class="thumb" src="' + d.data + '">') + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button></div>'; }).join("");
     $("c-prev").innerHTML = h || '<span class="muted">Nenhuma imagem.</span>';
     Array.prototype.forEach.call($("c-prev").querySelectorAll("button"), function (b) {
       b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); };
@@ -396,7 +433,11 @@ window.editarCamp = function (id, localPadrao) {
   prev();
   $("c-img").onchange = async function () {
     var fs = Array.prototype.slice.call(this.files); this.value = "";
-    for (var i = 0; i < fs.length; i++) { try { novas.push(await prepararImagem(fs[i])); } catch (e) { toast(e.message); } }
+    for (var i = 0; i < fs.length; i++) {
+      if (/^video\//.test(fs[i].type)) $("c-conv").textContent = "Convertendo vídeo " + fs[i].name + "... (leva o tempo do vídeo)";
+      try { var m = await prepararMidia(fs[i]); novas.push(m); if (m.kb > 1800) toast("Vídeo ficou com " + m.kb + " KB. Vídeos grandes podem não caber na MikroTik; prefira até 1,5 MB.", 7000); } catch (e) { toast(e.message, 6000); }
+      $("c-conv").textContent = "";
+    }
     if (atuais.length + novas.length > 5) toast("Atenção: cada local mostra no máximo 5 slides somando todos os anunciantes.", 5000);
     prev();
   };
@@ -410,8 +451,8 @@ window.editarCamp = function (id, localPadrao) {
     try {
       var nid = c.id || idNovo(), lista = atuais.slice();
       for (var i = 0; i < novas.length; i++) {
-        var arq = nid + "-" + Date.now().toString(36) + i + ".jpg";
-        await gravar("dados/img/" + arq, novas[i].split(",")[1], "painel: imagem " + nome); lista.push(arq);
+        var arq = nid + "-" + Date.now().toString(36) + i + "." + novas[i].ext;
+        await gravar("dados/img/" + arq, novas[i].data.split(",")[1], "painel: mídia " + nome); lista.push(arq);
       }
       var removidas = arqs(c).filter(function (f) { return lista.indexOf(f) < 0; });
       var nova = { id: nid, nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivos: lista, criada: c.criada || hoje() };
