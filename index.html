@@ -57,7 +57,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
  <h1>Painel <span>Wi-Fi Anúncios</span></h1>
  <nav id="nav" class="hide">
   <button data-p="locais" class="on">Locais</button>
-  <button data-p="campanhas">Campanhas</button>
+  <button data-p="campanhas">Anunciantes</button>
   <button data-p="relatorios">Relatórios</button>
   <button data-p="config">Configurações</button>
  </nav>
@@ -90,9 +90,9 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 </section>
 
 <section id="p-campanhas" class="hide">
- <h2>Campanhas</h2><p class="sub">Cada campanha é uma imagem vertical (1080×1920). Cada local mostra até 5 campanhas ativas, em slides.</p>
+ <h2>Anunciantes</h2><p class="sub">Separados por local. Cada anunciante tem suas datas e uma ou mais imagens verticais (1080×1920). Cada local mostra até 5 slides ao mesmo tempo.</p>
  <div id="camp-lista"></div>
- <div class="acts"><button class="btn" id="nova-camp">+ Nova campanha</button></div>
+ 
 </section>
 
 <section id="p-relatorios" class="hide">
@@ -101,7 +101,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
   <div><label>De</label><input type="date" id="r-de"></div>
   <div><label>Até</label><input type="date" id="r-ate"></div>
   <div><label>Local</label><select id="r-local"></select></div>
-  <div><label>Campanha</label><select id="r-camp"></select></div>
+  <div><label>Anunciante</label><select id="r-camp"></select></div>
   <div style="flex:0"><button class="btn sec" id="r-atual">Atualizar</button></div>
  </div></div>
  <div id="r-corpo"></div>
@@ -140,7 +140,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 var PADRAO = {
   form: "https://docs.google.com/forms/d/e/1FAIpQLSf0DgyMB9yRTq-TeCtRa4N_nj6Mlj0ACkTXpQ6wi_lLoTULJw/formResponse",
   campos: { local: "entry.509836486", views: "entry.639474066", uni: "entry.2036194128", camp: "entry.549118924", up: "entry.868056548", ver: "entry.2036148532" },
-  csv: "https://docs.google.com/spreadsheets/d/15SXzqrQkHu7zUVtLDdEVkwbHfIp5j86rYKC35zjMAj8/gviz/tq?tqx=out:csv&gid=67714225"
+  csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTa4GalDJ9iSzizcm8EtRj3KZuu2lEbiTk1c8dpo4HaPxuHjkHVHmi0CHHSaIzggRXEAhu0yy8VGUuo/pub?gid=67714225&single=true&output=csv"
 };
 var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], shas: {}, stats: null };
 var $ = function (id) { return document.getElementById(id); };
@@ -211,7 +211,7 @@ function campsDoLocal(lid) {
 function cfgLocal(L) {
   var linhas = ["v=" + Date.now(), "nome=" + L.nome, "seg=" + L.seg, "min=" + L.min, "down=" + (L.down || ""), "up=" + (L.up || ""), "portal=" + (S.sistema.portal || 0)];
   if (L.link) { linhas.push("link=" + L.link); linhas.push("linktxt=" + (L.linktxt || "Saiba mais")); }
-  campsDoLocal(L.id).forEach(function (c) { linhas.push("img=" + c.arquivo + ";" + d8(c.inicio) + ";" + d8(c.fim)); });
+  campsDoLocal(L.id).forEach(function (c) { arqs(c).forEach(function (f) { linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim)); }); });
   return linhas.join("\n") + "\n";
 }
 async function publicarPortal() {
@@ -250,7 +250,7 @@ async function carregarStats(forcar) {
   var iT = 0, iL = idx(/local/i, 1), iV = idx(/visualiz|views/i, 2), iU = idx(/unic|únic/i, 3), iC = idx(/campanh/i, 4), iUp = idx(/ligado|uptime/i, 5), iVer = idx(/vers/i, 6);
   S.stats = rows.filter(function (r) { return r.length > 2; }).map(function (r) {
     return { t: parseData(r[iT]), local: (r[iL] || "").trim(), v: parseInt(r[iV], 10) || 0, u: parseInt(r[iU], 10) || 0,
-      camps: (r[iC] || "").split("-").filter(Boolean), up: r[iUp] || "", ver: r[iVer] || "" };
+      raw: r[iC] || "", camps: (r[iC] || "").split("-").filter(Boolean), up: r[iUp] || "", ver: r[iVer] || "" };
   }).filter(function (r) { return r.t; });
   return S.stats;
 }
@@ -278,11 +278,11 @@ async function telaLocais() {
   box.innerHTML = '<div class="grid">' + S.locais.map(function (L) {
     var u = ultimoContato(L.id), on = u && (Date.now() - u.t.getTime()) < 40 * 60000;
     var cor = !u ? "var(--tx2)" : on ? "var(--ok)" : "var(--bad)", st = !u ? "Sem contato" : on ? "Online" : "Offline";
-    var n = campsDoLocal(L.id).length;
+    var n = slidesHoje(L.id);
     return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + '</b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
       '<div class="muted">' + esc(L.endereco || "") + '</div>' +
       '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + L.min + ' min</td></tr>' +
-      '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Campanhas</td><td class="n">' + n + (n > 5 ? ' <span style="color:var(--warn)">(só 5 aparecem)</span>' : "") + '</td></tr>' +
+      '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 5 ? ' <span style="color:var(--warn)">(só 5 aparecem)</span>' : "") + '</td></tr>' +
       '<tr><td class="muted">Último contato</td><td class="n">' + quandoTxt(u && u.t) + '</td></tr></table>' +
       '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button><button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button></div></div>';
   }).join("") + "</div>";
@@ -330,15 +330,31 @@ function statusCamp(c) {
 }
 function nomesLocais(c) { if (c.locais === "todos") return "Todos os locais"; return (c.locais || []).map(function (id) { var L = S.locais.find(function (x) { return x.id === id; }); return L ? L.nome : id; }).join(", ") || "Nenhum local"; }
 function fmtD(s) { return s ? s.split("-").reverse().join("/") : ""; }
+function arqs(c) { return c.arquivos && c.arquivos.length ? c.arquivos : (c.arquivo ? [c.arquivo] : []); }
+function noAr(c) { var h = hoje(); return !c.pausada && !(c.inicio && h < c.inicio) && !(c.fim && h > c.fim); }
+function slidesHoje(lid) { var n = 0; campsDoLocal(lid).forEach(function (c) { if (noAr(c)) n += arqs(c).length; }); return n; }
+var filtroLocal = "";
+function cardCamp(c) {
+  var st = statusCamp(c), a = arqs(c);
+  var thumbs = a.slice(0, 3).map(function (f) { return '<img class="thumb" loading="lazy" src="' + rawUrl("dados/img/" + f) + '">'; }).join("") + (a.length > 3 ? '<span class="muted" style="align-self:center">+' + (a.length - 3) + '</span>' : "");
+  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + thumbs + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
+    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " imagem" : " imagens") + '</div>' +
+    '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (c.locais === "todos" ? " · em todos os locais" : "") + '</div>' +
+    '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
+}
 function telaCamps() {
   var box = $("camp-lista");
-  if (!S.camps.length) { box.innerHTML = '<div class="card muted">Nenhuma campanha ainda. Clique em <b>+ Nova campanha</b>.</div>'; return; }
-  box.innerHTML = S.camps.map(function (c) {
-    var st = statusCamp(c);
-    return '<div class="card camp"><img class="thumb" loading="lazy" src="' + rawUrl("dados/img/" + c.arquivo) + '"><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-      '<div class="muted">Cliente: ' + esc(c.cliente || "—") + ' · ' + (c.inicio ? "de " + fmtD(c.inicio) : "sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "sem fim") + '</div>' +
-      '<div class="muted">Locais: ' + esc(nomesLocais(c)) + '</div>' +
-      '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
+  if (!S.locais.length) { box.innerHTML = '<div class="card muted">Cadastre um local primeiro, na aba <b>Locais</b>.</div>'; return; }
+  var chips = '<div class="chk" style="margin-bottom:14px"><label style="' + (filtroLocal === "" ? "outline:2px solid var(--ac)" : "") + '" onclick="filtroLocal=\'\';telaCamps()">Todos os locais</label>' +
+    S.locais.map(function (L) { return '<label style="' + (filtroLocal === L.id ? "outline:2px solid var(--ac)" : "") + '" onclick="filtroLocal=\'' + L.id + '\';telaCamps()">' + esc(L.nome) + '</label>'; }).join("") + '</div>';
+  var lista = S.locais.filter(function (L) { return !filtroLocal || L.id === filtroLocal; });
+  box.innerHTML = chips + lista.map(function (L) {
+    var cs = campsDoLocal(L.id).concat(S.camps.filter(function (c) { return c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(L.id) >= 0); }));
+    var n = slidesHoje(L.id);
+    return '<div style="margin:6px 0 22px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:18px">' + esc(L.nome) + '</h3>' +
+      '<span class="pill" style="' + (n > 5 ? "border-color:var(--warn);color:var(--warn)" : "") + '">' + n + ' de 5 slides no ar hoje' + (n > 5 ? " · só as 5 primeiras aparecem" : "") + '</span>' +
+      '<button class="btn" style="margin-left:auto" onclick="editarCamp(\'\',\'' + L.id + '\')">+ Anunciante neste local</button></div>' +
+      (cs.length ? cs.map(cardCamp).join("") : '<div class="card muted">Nenhum anunciante neste local ainda.</div>') + '</div>';
   }).join("");
 }
 function prepararImagem(file) {
@@ -353,42 +369,62 @@ function prepararImagem(file) {
       do { data = cv.toDataURL("image/jpeg", q); q -= 0.07; } while (data.length * 0.75 > 380000 && q > 0.4);
       URL.revokeObjectURL(url); ok(data);
     };
-    img.onerror = function () { erro(new Error("Imagem inválida")); };
+    img.onerror = function () { erro(new Error("Imagem inválida: " + file.name)); };
     img.src = url;
   });
 }
-window.editarCamp = function (id) {
-  var c = S.camps.find(function (x) { return x.id === id; }) || { id: "", nome: "", cliente: "", inicio: hoje(), fim: "", locais: "todos", arquivo: "" };
+window.editarCamp = function (id, localPadrao) {
+  var c = S.camps.find(function (x) { return x.id === id; }) || { id: "", nome: "", cliente: "", inicio: hoje(), fim: "", locais: localPadrao ? [localPadrao] : "todos" };
   var todos = c.locais === "todos";
+  var atuais = arqs(c).slice(), novas = [];
   var chk = S.locais.map(function (L) { return '<label><input type="checkbox" class="e-loc" value="' + L.id + '"' + (todos || (c.locais || []).indexOf(L.id) >= 0 ? " checked" : "") + '>' + esc(L.nome) + '</label>'; }).join("");
-  modal('<h2>' + (id ? "Editar campanha" : "Nova campanha") + '</h2>' +
-    campo("c-nome", "Nome da campanha", c.nome, 'placeholder="Ex.: Copão de verão"') + campo("c-cli", "Cliente / anunciante", c.cliente) +
+  modal('<h2>' + (id ? "Editar anunciante" : "Novo anunciante") + '</h2>' +
+    campo("c-cli", "Anunciante", c.cliente, 'placeholder="Ex.: Ice Cold Beer"') + campo("c-nome", "Nome da campanha", c.nome, 'placeholder="Ex.: Copão de verão"') +
     '<div class="row"><div>' + campo("c-ini", "Início", c.inicio, 'type="date"') + '</div><div>' + campo("c-fim", "Fim (vazio = sem fim)", c.fim, 'type="date"') + '</div></div>' +
-    '<label>Imagem (vertical, de preferência 1080×1920)</label><input type="file" id="c-img" accept="image/*"><div id="c-prev" style="margin-top:8px">' + (c.arquivo ? '<img class="thumb" src="' + rawUrl("dados/img/" + c.arquivo) + '">' : "") + '</div>' +
+    '<label>Imagens (verticais, de preferência 1080×1920). Pode escolher várias de uma vez.</label><input type="file" id="c-img" accept="image/*" multiple>' +
+    '<div id="c-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>' +
     '<label>Mostrar em</label><div class="chk"><label><input type="checkbox" id="c-todos"' + (todos ? " checked" : "") + '>Todos os locais (inclusive os novos)</label>' + chk + '</div>' +
     '<div class="acts"><button class="btn" id="c-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="c-del" style="margin-left:auto">Excluir</button>' : "") + '</div>');
-  var dataImg = null;
+  function prev() {
+    var h = atuais.map(function (f, i) { return '<div style="position:relative"><img class="thumb" src="' + rawUrl("dados/img/" + f) + '"><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button></div>'; }).join("") +
+      novas.map(function (d, i) { return '<div style="position:relative"><img class="thumb" src="' + d + '"><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button></div>'; }).join("");
+    $("c-prev").innerHTML = h || '<span class="muted">Nenhuma imagem.</span>';
+    Array.prototype.forEach.call($("c-prev").querySelectorAll("button"), function (b) {
+      b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); };
+    });
+  }
+  prev();
   $("c-img").onchange = async function () {
-    if (!this.files[0]) return;
-    try { dataImg = await prepararImagem(this.files[0]); $("c-prev").innerHTML = '<img class="thumb" src="' + dataImg + '"> <span class="muted">' + Math.round(dataImg.length * 0.75 / 1024) + ' KB</span>'; } catch (e) { toast(e.message); }
+    var fs = Array.prototype.slice.call(this.files); this.value = "";
+    for (var i = 0; i < fs.length; i++) { try { novas.push(await prepararImagem(fs[i])); } catch (e) { toast(e.message); } }
+    if (atuais.length + novas.length > 5) toast("Atenção: cada local mostra no máximo 5 slides somando todos os anunciantes.", 5000);
+    prev();
   };
   $("c-ok").onclick = async function () {
-    var nome = $("c-nome").value.trim(); if (!nome) { toast("Dê um nome à campanha."); return; }
-    if (!id && !dataImg) { toast("Escolha a imagem da campanha."); return; }
+    var nome = $("c-nome").value.trim() || $("c-cli").value.trim(); if (!nome) { toast("Preencha o anunciante ou o nome da campanha."); return; }
+    if (!atuais.length && !novas.length) { toast("Escolha pelo menos uma imagem."); return; }
     var ini = $("c-ini").value, fim = $("c-fim").value; if (ini && fim && fim < ini) { toast("A data de fim é antes do início."); return; }
     var locs = $("c-todos").checked ? "todos" : Array.prototype.map.call(document.querySelectorAll(".e-loc:checked"), function (x) { return x.value; });
-    this.disabled = true;
+    if (locs !== "todos" && !locs.length) { toast("Escolha pelo menos um local."); return; }
+    this.disabled = true; this.textContent = "Enviando...";
     try {
-      var nova = { id: c.id || idNovo(), nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivo: c.arquivo, criada: c.criada || hoje() };
-      if (dataImg) { var arq = nova.id + "-" + Date.now().toString(36) + ".jpg"; await gravar("dados/img/" + arq, dataImg.split(",")[1], "painel: imagem " + nome); var antigo = c.arquivo; nova.arquivo = arq; if (antigo) apagar("dados/img/" + antigo).catch(function () { }); }
-      var i = S.camps.findIndex(function (x) { return x.id === nova.id; }); if (i >= 0) S.camps[i] = nova; else S.camps.push(nova);
-      await salvarTudo("painel: campanha " + nome); fechar(); toast("Campanha salva."); telaCamps();
-    } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; }
+      var nid = c.id || idNovo(), lista = atuais.slice();
+      for (var i = 0; i < novas.length; i++) {
+        var arq = nid + "-" + Date.now().toString(36) + i + ".jpg";
+        await gravar("dados/img/" + arq, novas[i].split(",")[1], "painel: imagem " + nome); lista.push(arq);
+      }
+      var removidas = arqs(c).filter(function (f) { return lista.indexOf(f) < 0; });
+      var nova = { id: nid, nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivos: lista, criada: c.criada || hoje() };
+      var k = S.camps.findIndex(function (x) { return x.id === nid; }); if (k >= 0) S.camps[k] = nova; else S.camps.push(nova);
+      await salvarTudo("painel: campanha " + nome);
+      removidas.forEach(function (f) { apagar("dados/img/" + f).catch(function () { }); });
+      fechar(); toast("Anunciante salvo."); telaCamps();
+    } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; this.textContent = "Salvar"; }
   };
   if (id) $("c-del").onclick = async function () {
-    if (!confirm("Excluir a campanha \"" + c.nome + "\"? Ela sai do ar em todos os locais.")) return;
+    if (!confirm("Excluir \"" + c.nome + "\"? Sai do ar em todos os locais.")) return;
     S.camps = S.camps.filter(function (x) { return x.id !== id; });
-    try { await salvarTudo("painel: remove campanha"); if (c.arquivo) await apagar("dados/img/" + c.arquivo); fechar(); telaCamps(); } catch (e) { toast("Erro: " + e.message, 6000); }
+    try { await salvarTudo("painel: remove campanha"); for (var i = 0; i < arqs(c).length; i++) await apagar("dados/img/" + arqs(c)[i]); fechar(); telaCamps(); } catch (e) { toast("Erro: " + e.message, 6000); }
   };
 };
 window.pausarCamp = async function (id) {
@@ -396,14 +432,14 @@ window.pausarCamp = async function (id) {
   try { await salvarTudo("painel: " + (c.pausada ? "pausa" : "retoma") + " " + c.nome); telaCamps(); } catch (e) { toast("Erro: " + e.message, 6000); }
 };
 window.relCamp = function (id) { abrir("relatorios"); $("r-camp").value = id; montarRel(); };
-$("nova-camp").onclick = function () { if (!S.locais.length) { toast("Cadastre um local primeiro."); return; } editarCamp(""); };
+
 
 // ---------- relatórios ----------
 function telaRel() {
   if (!$("r-de").value) { var d = new Date(Date.now() - 29 * 864e5); $("r-de").value = d.toISOString().slice(0, 10); $("r-ate").value = hoje(); }
   $("r-local").innerHTML = '<option value="">Todos os locais</option>' + S.locais.map(function (L) { return '<option value="' + L.id + '">' + esc(L.nome) + "</option>"; }).join("");
   var cv = $("r-camp").value;
-  $("r-camp").innerHTML = '<option value="">Todas as campanhas</option>' + S.camps.map(function (c) { return '<option value="' + c.id + '">' + esc(c.nome) + "</option>"; }).join("");
+  $("r-camp").innerHTML = '<option value="">Todos os anunciantes</option>' + S.camps.map(function (c) { return '<option value="' + c.id + '">' + esc((c.cliente ? c.cliente + " · " : "") + c.nome) + "</option>"; }).join("");
   $("r-camp").value = cv;
   montarRel();
 }
@@ -418,7 +454,7 @@ async function montarRel(forcar) {
   var porDia = {}, porLocal = {}, uniDiaLocal = {}, total = 0;
   S.stats.forEach(function (r) {
     var k = diaKey(r.t); if ((de && k < de) || (ate && k > ate)) return; if (lf && r.local !== lf) return;
-    if (cf && !r.camps.some(function (x) { return camp && camp.arquivo && camp.arquivo.indexOf(x) === 0; })) return;
+    if (cf && !(camp && arqs(camp).some(function (f) { return r.raw.indexOf(f.replace(/\.jpg$/, "")) >= 0; }))) return;
     total += r.v; porDia[k] = (porDia[k] || 0) + r.v; porLocal[r.local] = (porLocal[r.local] || 0) + r.v;
     var ku = k + "|" + r.local; uniDiaLocal[ku] = Math.max(uniDiaLocal[ku] || 0, r.u);
   });
@@ -427,7 +463,7 @@ async function montarRel(forcar) {
   var max = Math.max.apply(null, dias.map(function (k) { return porDia[k] || 0; }).concat([1]));
   var media = dias.length ? Math.round(total / dias.length) : 0;
   var nomeL = function (id) { var L = S.locais.find(function (x) { return x.id === id; }); return L ? L.nome : id; };
-  var titulo = camp ? "Campanha: " + camp.nome + (camp.cliente ? " · " + camp.cliente : "") : "Todas as campanhas";
+  var titulo = camp ? (camp.cliente ? camp.cliente + " · " : "") + camp.nome : "Todos os anunciantes";
   box.innerHTML = '<div class="card"><h3>' + esc(titulo) + '</h3><p class="muted">' + fmtD(de) + " a " + fmtD(ate) + (lf ? " · " + esc(nomeL(lf)) : "") + '</p></div>' +
     '<div class="tiles"><div class="tile"><b>' + total.toLocaleString("pt-BR") + '</b><span>visualizações</span></div><div class="tile"><b>' + unicos.toLocaleString("pt-BR") + '</b><span>aparelhos únicos (soma diária)</span></div><div class="tile"><b>' + media.toLocaleString("pt-BR") + '</b><span>média por dia</span></div><div class="tile"><b>' + Object.keys(porLocal).length + '</b><span>locais com exibição</span></div></div>' +
     '<div class="card"><h3 style="margin-bottom:12px">Visualizações por dia</h3><div class="chart" id="r-chart">' + dias.map(function (k, i) {
