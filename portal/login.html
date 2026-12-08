@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="-1">
+<title>Wi-Fi grátis</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff;overflow:hidden}
+#ad{position:fixed;inset:0;background:#000}
+#ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s ease}
+#ad img.on{opacity:1}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 35%);text-align:center}
+#msg{font-size:17px;font-weight:bold;margin-bottom:10px}
+#prog{height:8px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff9d00,#ffd21f);transition:width 1s linear}
+#btn{display:none;margin:10px auto 0;padding:14px 28px;border:0;border-radius:30px;background:#ffd21f;color:#1a0f00;font-size:18px;font-weight:bold}
+#err{color:#ff6b6b;font-size:14px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="ad"></div>
+<div id="bar">
+ $(if error)<div id="err">$(error)</div>$(endif)
+ <div id="msg">Sua internet será liberada em <span id="s">..</span>s</div>
+ <div id="prog"><div id="fill"></div></div>
+ <form name="login" action="$(link-login-only)" method="post">
+  <input type="hidden" name="username" value="cliente">
+  <input type="hidden" name="password" value="wifi2026">
+  <input type="hidden" name="dst" value="$(link-orig)">
+  <input type="hidden" name="popup" value="false">
+  <button id="btn" type="submit">Acessar a internet</button>
+ </form>
+</div>
+<script>
+var TOTAL = 12;
+var nomes = ["anuncio1.jpg","anuncio2.jpg","anuncio3.jpg","anuncio4.jpg","anuncio5.jpg"];
+var ad = document.getElementById("ad"), els = [], prontas = [], inicio = 0, iniciado = false;
+for (var k = 0; k < nomes.length; k++) {
+  (function(k){
+    var im = new Image(); im.alt = "";
+    im.onload = function(){ prontas[k] = im; };
+    im.src = nomes[k]; ad.appendChild(im); els.push(im);
+  })(k);
+}
+function slide(){
+  if (!iniciado) return;
+  var lista = []; for (var k = 0; k < nomes.length; k++) if (prontas[k]) lista.push(prontas[k]);
+  if (!lista.length) return;
+  var passo = TOTAL * 1000 / lista.length, dec = new Date().getTime() - inicio;
+  var atual = lista[Math.min(lista.length - 1, Math.floor(dec / passo))];
+  for (var k = 0; k < els.length; k++) els[k].className = (els[k] === atual) ? "on" : "";
+}
+function comecar(){
+  if (iniciado) return; iniciado = true; inicio = new Date().getTime();
+  var seg = TOTAL, el = document.getElementById("s"), fill = document.getElementById("fill");
+  el.innerHTML = seg;
+  setTimeout(function(){ fill.style.width = (100 / TOTAL) + "%"; }, 50);
+  var t = setInterval(function(){
+    seg--; el.innerHTML = seg; fill.style.width = Math.min(100, (TOTAL - seg + 1) * 100 / TOTAL) + "%";
+    if (seg <= 0) {
+      clearInterval(t);
+      document.getElementById("msg").innerHTML = "Liberando sua internet...";
+      document.login.submit();
+      setTimeout(function(){ document.getElementById("btn").style.display = "block"; }, 4000);
+    }
+  }, 1000);
+  setInterval(slide, 200); slide();
+}
+try {
+  var x = new XMLHttpRequest();
+  x.open("GET", "cfg.txt", true);
+  x.timeout = 2500;
+  x.onload = function(){
+    var m = /(^|\n)seg=(\d+)/.exec(x.responseText || "");
+    if (m) { var n = parseInt(m[2], 10); if (n >= 3 && n <= 60) TOTAL = n; }
+    comecar();
+  };
+  x.onerror = x.ontimeout = comecar;
+  x.send();
+} catch (e) { comecar(); }
+setTimeout(comecar, 3000);
+</script>
+</body>
+</html>

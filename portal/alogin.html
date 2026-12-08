@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="pragma" content="no-cache">
+<meta http-equiv="expires" content="-1">
+<title>Internet liberada</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;
+ background:radial-gradient(ellipse at top,#3a2706,#050505 70%);font-family:Arial,Helvetica,sans-serif;color:#fff}
+h1{font-size:30px;color:#ffd21f;margin-bottom:12px}
+p{font-size:17px;line-height:1.5;margin-bottom:22px}
+a{display:none;margin:6px;padding:14px 26px;border-radius:30px;background:#25D366;color:#fff;font-weight:bold;text-decoration:none}
+</style>
+</head>
+<body>
+<div>
+ <h1>Internet liberada!</h1>
+ <p>Você tem <b id="min">alguns minutos</b> de navegação.<br>Depois é só ver o anúncio de novo.</p>
+ <a id="lnk" href="#"></a>
+</div>
+<script>
+try {
+  var x = new XMLHttpRequest();
+  x.open("GET", "cfg.txt", true);
+  x.onload = function(){
+    var t = x.responseText || "";
+    var m = /(^|\n)min=(\d+)/.exec(t); if (m) document.getElementById("min").innerHTML = m[2] + " minutos";
+    var l = /(^|\n)link=([^\r\n]+)/.exec(t), lt = /(^|\n)linktxt=([^\r\n]+)/.exec(t);
+    if (l && /^https?:\/\//.test(l[2])) { var a = document.getElementById("lnk"); a.href = l[2]; a.innerHTML = lt ? lt[2].replace(/</g, "&lt;") : "Saiba mais"; a.style.display = "inline-block"; }
+  };
+  x.send();
+} catch (e) {}
+</script>
+</body>
+</html>

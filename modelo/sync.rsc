@@ -1,0 +1,107 @@
+:local local "{{LOCAL}}"
+:local base "{{BASE}}"
+:local form "{{FORM}}"
+:local fLocal "{{F_LOCAL}}"
+:local fViews "{{F_VIEWS}}"
+:local fUni "{{F_UNI}}"
+:local fCamp "{{F_CAMP}}"
+:local fUp "{{F_UP}}"
+:local fVer "{{F_VER}}"
+:local dir "flash/wifi/"
+:global icViews
+:global icMacs
+:global icDia
+:global icSlots
+:global icPortal
+:global icCfg
+:if ([:typeof $icViews] != "num") do={ :set icViews 0 }
+:if ([:typeof $icMacs] != "array") do={ :set icMacs [:toarray ""] }
+:if ([:typeof $icSlots] != "array") do={ :set icSlots {"";"";"";"";""} }
+:if ([:typeof $icPortal] != "str") do={ :set icPortal "" }
+:if ([:typeof $icCfg] != "str") do={ :set icCfg "" }
+:local d [/system clock get date]
+:local hoje 0
+:if ([:pick $d 4] = "-") do={
+  :set hoje ([:tonum [:pick $d 0 4]] * 10000 + [:tonum [:pick $d 5 7]] * 100 + [:tonum [:pick $d 8 10]])
+} else={
+  :local meses "janfebmaraprmayjunjulaugsepoctnovdec"
+  :local m ([:find $meses [:pick $d 0 3]] / 3 + 1)
+  :set hoje ([:tonum [:pick $d 7 11]] * 10000 + $m * 100 + [:tonum [:pick $d 4 6]])
+}
+:if ($icDia != $hoje) do={ :set icMacs [:toarray ""]; :set icDia $hoje }
+:local ok true
+:do { /file remove [find name="ic-cfg.txt"] } on-error={}
+:do { /tool fetch url=($base . "cfg/" . $local . ".txt") dst-path="ic-cfg.txt" } on-error={ :set ok false }
+:local camp ""
+:local ver ""
+:if ($ok) do={
+  :delay 1s
+  :local txt [/file get [find name="ic-cfg.txt"] contents]
+  :local bruto $txt
+  :local min "7"
+  :local down ""
+  :local up ""
+  :local portal "0"
+  :local imgs [:toarray ""]
+  :while ([:len $txt] > 0) do={
+    :local p [:find $txt "\n"]
+    :local linha ""
+    :if ([:typeof $p] = "nil") do={ :set linha $txt; :set txt "" } else={ :set linha [:pick $txt 0 $p]; :set txt [:pick $txt ($p + 1) [:len $txt]] }
+    :if ([:len $linha] > 0) do={ :if ([:pick $linha ([:len $linha] - 1)] = "\r") do={ :set linha [:pick $linha 0 ([:len $linha] - 1)] } }
+    :local eq [:find $linha "="]
+    :if ([:typeof $eq] != "nil") do={
+      :local k [:pick $linha 0 $eq]
+      :local v [:pick $linha ($eq + 1) [:len $linha]]
+      :if ($k = "v") do={ :set ver $v }
+      :if ($k = "min") do={ :set min $v }
+      :if ($k = "down") do={ :set down $v }
+      :if ($k = "up") do={ :set up $v }
+      :if ($k = "portal") do={ :set portal $v }
+      :if ($k = "img") do={
+        :local a [:find $v ";"]
+        :local arq [:pick $v 0 $a]
+        :local resto [:pick $v ($a + 1) [:len $v]]
+        :local b [:find $resto ";"]
+        :local ini [:tonum [:pick $resto 0 $b]]
+        :local fim [:tonum [:pick $resto ($b + 1) [:len $resto]]]
+        :if ((($ini = 0) or ($hoje >= $ini)) and (($fim = 0) or ($hoje <= $fim)) and ([:len $imgs] < 5)) do={ :set imgs ($imgs, $arq) }
+      }
+    }
+  }
+  :if ($bruto != $icCfg or [:len [/file find name=($dir . "cfg.txt")]] = 0) do={
+    :do { /tool fetch url=($base . "cfg/" . $local . ".txt") dst-path=($dir . "cfg.txt"); :set icCfg $bruto } on-error={}
+  }
+  :if ($portal != $icPortal or [:len [/file find name=($dir . "login.html")]] = 0) do={
+    :local pok true
+    :do { /tool fetch url=($base . "portal/login.html") dst-path=($dir . "login.html") } on-error={ :set pok false }
+    :do { /tool fetch url=($base . "portal/alogin.html") dst-path=($dir . "alogin.html") } on-error={ :set pok false }
+    :if ($pok) do={ :set icPortal $portal }
+  }
+  :local rl ""
+  :if ([:len $down] > 0 and [:len $up] > 0) do={ :set rl ($up . "/" . $down) }
+  :local pid [/ip hotspot user profile find name="anuncio"]
+  :if ([/ip hotspot user profile get $pid session-timeout] != [:totime ($min . "m")]) do={ /ip hotspot user profile set $pid session-timeout=($min . "m") }
+  :if ([/ip hotspot user profile get $pid rate-limit] != $rl) do={ /ip hotspot user profile set $pid rate-limit=$rl }
+  :for i from=0 to=4 do={
+    :local alvo ""
+    :if ($i < [:len $imgs]) do={ :set alvo [:pick $imgs $i] }
+    :local caminho ($dir . "anuncio" . ($i + 1) . ".jpg")
+    :local existe ([:len [/file find name=$caminho]] > 0)
+    :if ([:len $alvo] > 0) do={
+      :if ($alvo != [:pick $icSlots $i] or !$existe) do={
+        :do { /tool fetch url=($base . "dados/img/" . $alvo) dst-path=$caminho; :set ($icSlots->$i) $alvo } on-error={}
+      }
+      :set camp ($camp . [:pick $alvo 0 ([:len $alvo] - 4)] . "-")
+    } else={
+      :if ($existe) do={ /file remove [find name=$caminho] }
+      :set ($icSlots->$i) ""
+    }
+  }
+  /file remove [find name="ic-cfg.txt"]
+}
+:if ([:len $form] > 10) do={
+  :local tempo [:tostr [/system resource get uptime]]
+  :local url ($form . "\3F" . $fLocal . "=" . $local . "&" . $fViews . "=" . $icViews . "&" . $fUni . "=" . [:len $icMacs] . "&" . $fCamp . "=" . $camp . "&" . $fUp . "=" . $tempo . "&" . $fVer . "=" . $ver . "&submit=Submit")
+  :local enviado $icViews
+  :do { /tool fetch url=$url output=none; :set icViews ($icViews - $enviado) } on-error={ :log warning "wifi-sync: falha ao enviar relatorio" }
+}
