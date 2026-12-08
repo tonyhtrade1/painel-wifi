@@ -10,8 +10,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;background:#000;font-family:Arial,Helvetica,sans-serif;color:#fff;overflow:hidden}
 #ad{position:fixed;inset:0;background:#000}
-#ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s ease}
-#ad img.on{opacity:1}
+#ad img,#ad video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .6s ease}
+#ad img.on,#ad video.on{opacity:1}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85) 35%);text-align:center}
 #msg{font-size:17px;font-weight:bold;margin-bottom:10px}
 #prog{height:8px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
@@ -35,26 +35,46 @@ html,body{height:100%;background:#000;font-family:Arial,Helvetica,sans-serif;col
  </form>
 </div>
 <script>
-var TOTAL = 12;
-var nomes = ["anuncio1.jpg","anuncio2.jpg","anuncio3.jpg","anuncio4.jpg","anuncio5.jpg"];
-var ad = document.getElementById("ad"), els = [], prontas = [], inicio = 0, iniciado = false;
-for (var k = 0; k < nomes.length; k++) {
+var SEG = 12, MAXVID = 10;
+var ad = document.getElementById("ad"), slots = [], pend = 10, cfgOk = false, iniciado = false;
+function pronto(){ pend--; tentar(); }
+for (var k = 1; k <= 5; k++) {
   (function(k){
+    var s = { n: k, el: null, video: false, dur: 0 };
+    slots.push(s);
     var im = new Image(); im.alt = "";
-    im.onload = function(){ prontas[k] = im; };
-    im.src = nomes[k]; ad.appendChild(im); els.push(im);
+    im.onload = function(){ if (!s.el) { s.el = im; ad.appendChild(im); } pronto(); };
+    im.onerror = pronto;
+    im.src = "anuncio" + k + ".jpg";
+    var v = document.createElement("video");
+    v.muted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.preload = "auto"; v.loop = true;
+    var feito = false;
+    v.onloadedmetadata = function(){ if (feito) return; feito = true; s.el = v; s.video = true; s.dur = Math.min(MAXVID, v.duration || 8); ad.appendChild(v); pronto(); };
+    v.onerror = function(){ if (feito) return; feito = true; pronto(); };
+    v.src = "anuncio" + k + ".mp4";
   })(k);
 }
-function slide(){
-  if (!iniciado) return;
-  var lista = []; for (var k = 0; k < nomes.length; k++) if (prontas[k]) lista.push(prontas[k]);
-  if (!lista.length) return;
-  var passo = TOTAL * 1000 / lista.length, dec = new Date().getTime() - inicio;
-  var atual = lista[Math.min(lista.length - 1, Math.floor(dec / passo))];
-  for (var k = 0; k < els.length; k++) els[k].className = (els[k] === atual) ? "on" : "";
-}
+function tentar(){ if (cfgOk && pend <= 0) comecar(); }
 function comecar(){
-  if (iniciado) return; iniciado = true; inicio = new Date().getTime();
+  if (iniciado) return; iniciado = true;
+  var lista = [], fixo = 0, nimg = 0;
+  for (var i = 0; i < slots.length; i++) if (slots[i].el) { lista.push(slots[i]); if (slots[i].video) fixo += slots[i].dur; else nimg++; }
+  var cadaImg = nimg ? Math.max(3, (SEG - fixo) / nimg) : 0;
+  var total = 0;
+  for (var i = 0; i < lista.length; i++) { lista[i].ini = total; lista[i].t = lista[i].video ? lista[i].dur : cadaImg; total += lista[i].t; }
+  var TOTAL = Math.max(SEG, Math.ceil(total));
+  var inicio = new Date().getTime(), atual = null;
+  function slide(){
+    if (!lista.length) return;
+    var dec = ((new Date().getTime() - inicio) / 1000) % Math.max(total, 0.1), esc = lista[lista.length - 1];
+    for (var i = 0; i < lista.length; i++) if (dec >= lista[i].ini && dec < lista[i].ini + lista[i].t) { esc = lista[i]; break; }
+    if (esc !== atual) {
+      if (atual && atual.video) try { atual.el.pause(); } catch (e) {}
+      atual = esc;
+      if (esc.video) { try { esc.el.currentTime = 0; var p = esc.el.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {} }
+      for (var i = 0; i < lista.length; i++) lista[i].el.className = (lista[i] === esc) ? "on" : "";
+    }
+  }
   var seg = TOTAL, el = document.getElementById("s"), fill = document.getElementById("fill");
   el.innerHTML = seg;
   setTimeout(function(){ fill.style.width = (100 / TOTAL) + "%"; }, 50);
@@ -67,7 +87,7 @@ function comecar(){
       setTimeout(function(){ document.getElementById("btn").style.display = "block"; }, 4000);
     }
   }, 1000);
-  setInterval(slide, 200); slide();
+  setInterval(slide, 150); slide();
 }
 try {
   var x = new XMLHttpRequest();
@@ -75,13 +95,13 @@ try {
   x.timeout = 2500;
   x.onload = function(){
     var m = /(^|\n)seg=(\d+)/.exec(x.responseText || "");
-    if (m) { var n = parseInt(m[2], 10); if (n >= 3 && n <= 60) TOTAL = n; }
-    comecar();
+    if (m) { var n = parseInt(m[2], 10); if (n >= 3 && n <= 60) SEG = n; }
+    cfgOk = true; tentar();
   };
-  x.onerror = x.ontimeout = comecar;
+  x.onerror = x.ontimeout = function(){ cfgOk = true; tentar(); };
   x.send();
-} catch (e) { comecar(); }
-setTimeout(comecar, 3000);
+} catch (e) { cfgOk = true; }
+setTimeout(function(){ cfgOk = true; pend = 0; comecar(); }, 3500);
 </script>
 </body>
 </html>

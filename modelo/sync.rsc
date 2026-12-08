@@ -8,6 +8,7 @@
 :local fUp "{{F_UP}}"
 :local fVer "{{F_VER}}"
 :local dir "flash/wifi/"
+:local versaoScript "2"
 :global icViews
 :global icMacs
 :global icDia
@@ -85,15 +86,21 @@
   :for i from=0 to=4 do={
     :local alvo ""
     :if ($i < [:len $imgs]) do={ :set alvo [:pick $imgs $i] }
-    :local caminho ($dir . "anuncio" . ($i + 1) . ".jpg")
-    :local existe ([:len [/file find name=$caminho]] > 0)
+    :local base2 ($dir . "anuncio" . ($i + 1))
     :if ([:len $alvo] > 0) do={
+      :local ext [:pick $alvo ([:len $alvo] - 4) [:len $alvo]]
+      :local outro ".mp4"
+      :if ($ext = ".mp4") do={ :set outro ".jpg" }
+      :local caminho ($base2 . $ext)
+      :local existe ([:len [/file find name=$caminho]] > 0)
+      :if ([:len [/file find name=($base2 . $outro)]] > 0) do={ /file remove [find name=($base2 . $outro)] }
       :if ($alvo != [:pick $icSlots $i] or !$existe) do={
         :do { /tool fetch url=($base . "dados/img/" . $alvo) dst-path=$caminho; :set ($icSlots->$i) $alvo } on-error={}
       }
       :set camp ($camp . [:pick $alvo 0 ([:len $alvo] - 4)] . "-")
     } else={
-      :if ($existe) do={ /file remove [find name=$caminho] }
+      :if ([:len [/file find name=($base2 . ".jpg")]] > 0) do={ /file remove [find name=($base2 . ".jpg")] }
+      :if ([:len [/file find name=($base2 . ".mp4")]] > 0) do={ /file remove [find name=($base2 . ".mp4")] }
       :set ($icSlots->$i) ""
     }
   }
