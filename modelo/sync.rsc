@@ -108,11 +108,15 @@
   }
   /file remove [find name="ic-cfg.txt"]
 }
-:if ([:len $form] > 10) do={
-  :local tempo [:tostr [/system resource get uptime]]
+:global icRep
+:local agora [/system resource get uptime]
+:local enviar false
+:if ([:typeof $icRep] != "time") do={ :set enviar true } else={ :if ((($agora - $icRep) >= 15m) or ($agora < $icRep)) do={ :set enviar true } }
+:if ([:len $form] > 10 and $enviar) do={
+  :local tempo [:tostr $agora]
   :local con [/ip hotspot host print count-only]
   :local nav [/ip hotspot active print count-only]
   :local url ($form . "\3F" . $fLocal . "=" . $local . "&" . $fViews . "=" . $icViews . "&" . $fUni . "=" . [:len $icMacs] . "&" . $fCamp . "=" . $camp . "&" . $fUp . "=" . $tempo . "&" . $fVer . "=" . $ver . "&" . $fCon . "=" . $con . "&" . $fNav . "=" . $nav . "&submit=Submit")
   :local enviado $icViews
-  :do { /tool fetch url=$url output=none; :set icViews ($icViews - $enviado) } on-error={ :log warning "wifi-sync: falha ao enviar relatorio" }
+  :do { /tool fetch url=$url output=none; :set icViews ($icViews - $enviado); :set icRep $agora } on-error={ :log warning "wifi-sync: falha ao enviar relatorio" }
 }

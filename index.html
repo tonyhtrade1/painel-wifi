@@ -84,7 +84,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 </section>
 
 <section id="p-locais" class="hide">
- <h2>Locais</h2><p class="sub">Cada local é uma MikroTik. As mudanças chegam nela em até 15 minutos.</p>
+ <h2>Locais</h2><p class="sub">Cada local é uma MikroTik. As mudanças chegam nela em poucos minutos (normalmente 2 a 7).</p>
  <div id="locais-lista"></div>
  <div class="acts"><button class="btn" id="novo-local">+ Novo local</button></div>
 </section>
@@ -212,7 +212,7 @@ async function salvarTudo(msg) {
   await gravarTexto("dados/locais.json", JSON.stringify(S.locais, null, 1), msg);
   await gravarTexto("dados/campanhas.json", JSON.stringify(S.camps, null, 1), msg);
   for (var i = 0; i < S.locais.length; i++) await gravarTexto("cfg/" + S.locais[i].id + ".txt", cfgLocal(S.locais[i]), msg);
-  $("sync").textContent = "Salvo · chega nas MikroTiks em até 15 min";
+  $("sync").textContent = "Salvo · chega nas MikroTiks em poucos minutos";
 }
 function d8(s) { return s ? s.replace(/-/g, "") : "0"; }
 function campsDoLocal(lid) {
@@ -597,7 +597,7 @@ window.instalar = async function (id) {
     "/system script remove [find name=wifi-sync]",
     '/system script add name=wifi-sync policy=read,write,test,policy,ftp source="' + rosEsc(sync) + '"',
     "/system scheduler remove [find name=wifi-sync]",
-    '/system scheduler add name=wifi-sync interval=15m start-time=startup on-event="/system script run wifi-sync"',
+    '/system scheduler add name=wifi-sync interval=2m start-time=startup on-event="/system script run wifi-sync"',
     "/system script remove [find name=wifi-aovivo]",
     "/system scheduler remove [find name=wifi-aovivo]",
     viv ? '/system script add name=wifi-aovivo policy=read,write,test source="' + rosEsc(viv) + '"' : "",
@@ -612,7 +612,7 @@ window.instalar = async function (id) {
     '<li>Abra o <b>WinBox</b>, conecte na MikroTik e vá em <b>Files</b>. Clique em <b>Upload</b> e envie o arquivo.</li>' +
     '<li>Abra <b>New Terminal</b> e digite:<pre>/import file-name=wifi-' + esc(L.id) + '.rsc</pre></li>' +
     '<li>Ligue o roteador/AP de Wi-Fi (em modo AP, DHCP desligado) numa porta de 2 a 5.</li>' +
-    '<li>Em até 15 minutos o local aparece como <b>Online</b> aqui no painel.</li></ol>' +
+    '<li>Em poucos minutos o local aparece como <b>Online</b> aqui no painel.</li></ol>' +
     (s.form ? "" : '<p style="color:var(--warn)">Atenção: a coleta de visualizações ainda não foi configurada. A MikroTik vai funcionar, mas sem relatório. Configure em Configurações e baixe o script de novo.</p>') +
     '<div class="acts"><button class="btn sec" onclick="fechar()">Fechar</button></div>');
 };
