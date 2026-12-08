@@ -586,6 +586,7 @@ window.instalar = async function (id) {
     "/system clock set time-zone-name=America/Sao_Paulo",
     "/system ntp client set enabled=yes server-dns-names=a.st1.ntp.br,b.st1.ntp.br",
     "/ip dns set allow-remote-requests=yes",
+    ":do { /ip firewall filter disable [find action=fasttrack-connection] } on-error={}",
     ":if ([:len [/ip hotspot user profile find name=anuncio]] = 0) do={ /ip hotspot user profile add name=anuncio }",
     '/ip hotspot user profile set [find name=anuncio] session-timeout=' + L.min + 'm idle-timeout=none keepalive-timeout=2m shared-users=unlimited add-mac-cookie=no on-login="' + rosEsc(onl) + '"',
     ":if ([:len [/ip hotspot profile find name=hsprof-wifi]] = 0) do={ /ip hotspot profile add name=hsprof-wifi }",
