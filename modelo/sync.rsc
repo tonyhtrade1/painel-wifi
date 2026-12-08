@@ -7,6 +7,8 @@
 :local fCamp "{{F_CAMP}}"
 :local fUp "{{F_UP}}"
 :local fVer "{{F_VER}}"
+:local fCon "{{F_CON}}"
+:local fNav "{{F_NAV}}"
 :local dir "flash/wifi/"
 :local versaoScript "2"
 :global icViews
@@ -108,7 +110,9 @@
 }
 :if ([:len $form] > 10) do={
   :local tempo [:tostr [/system resource get uptime]]
-  :local url ($form . "\3F" . $fLocal . "=" . $local . "&" . $fViews . "=" . $icViews . "&" . $fUni . "=" . [:len $icMacs] . "&" . $fCamp . "=" . $camp . "&" . $fUp . "=" . $tempo . "&" . $fVer . "=" . $ver . "&submit=Submit")
+  :local con [/ip hotspot host print count-only]
+  :local nav [/ip hotspot active print count-only]
+  :local url ($form . "\3F" . $fLocal . "=" . $local . "&" . $fViews . "=" . $icViews . "&" . $fUni . "=" . [:len $icMacs] . "&" . $fCamp . "=" . $camp . "&" . $fUp . "=" . $tempo . "&" . $fVer . "=" . $ver . "&" . $fCon . "=" . $con . "&" . $fNav . "=" . $nav . "&submit=Submit")
   :local enviado $icViews
   :do { /tool fetch url=$url output=none; :set icViews ($icViews - $enviado) } on-error={ :log warning "wifi-sync: falha ao enviar relatorio" }
 }

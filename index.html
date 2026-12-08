@@ -123,7 +123,13 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
    <div><label>Campo tempo ligado</label><input id="c-f-up"></div>
    <div><label>Campo versão</label><input id="c-f-ver"></div>
   </div>
+  <div class="row">
+   <div><label>Campo conectados</label><input id="c-f-con"></div>
+   <div><label>Campo navegando</label><input id="c-f-nav"></div>
+  </div>
   <label>Link da planilha publicada em CSV</label><input id="c-csv">
+  <h3 style="margin-top:18px">Conectados ao vivo (Google Apps Script)</h3>
+  <div class="row"><div><label>Link do app (termina em /exec)</label><input id="c-aovivo"></div><div style="flex:0 0 220px"><label>Chave das MikroTiks</label><input id="c-chave"></div></div>
   <div class="acts"><button class="btn" id="c-salvar">Salvar configurações</button><button class="btn sec" id="c-portal">Republicar páginas do portal</button><button class="btn bad" id="c-sair">Sair deste navegador</button></div>
  </div>
 </section>
@@ -139,7 +145,9 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 // ---------- estado ----------
 var PADRAO = {
   form: "https://docs.google.com/forms/d/e/1FAIpQLSf0DgyMB9yRTq-TeCtRa4N_nj6Mlj0ACkTXpQ6wi_lLoTULJw/formResponse",
-  campos: { local: "entry.509836486", views: "entry.639474066", uni: "entry.2036194128", camp: "entry.549118924", up: "entry.868056548", ver: "entry.2036148532" },
+  campos: { local: "entry.509836486", views: "entry.639474066", uni: "entry.2036194128", camp: "entry.549118924", up: "entry.868056548", ver: "entry.2036148532", con: "entry.837945628", nav: "entry.617331301" },
+  aovivo: "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec",
+  chave: "b0ae21dd5b0d761b",
   csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTa4GalDJ9iSzizcm8EtRj3KZuu2lEbiTk1c8dpo4HaPxuHjkHVHmi0CHHSaIzggRXEAhu0yy8VGUuo/pub?gid=67714225&single=true&output=csv"
 };
 var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], shas: {}, stats: null };
@@ -192,6 +200,8 @@ async function carregar() {
   var sis = await lerArquivo("dados/sistema.json");
   S.sistema = sis ? JSON.parse(sis) : { portal: 0, form: "", campos: {}, csv: "" };
   if (!S.sistema.form) { S.sistema.form = PADRAO.form; S.sistema.campos = PADRAO.campos; S.sistema.csv = PADRAO.csv; }
+  if (!S.sistema.aovivo) { S.sistema.aovivo = PADRAO.aovivo; S.sistema.chave = PADRAO.chave; }
+  if (S.sistema.campos && !S.sistema.campos.con && S.sistema.form === PADRAO.form) { S.sistema.campos.con = PADRAO.campos.con; S.sistema.campos.nav = PADRAO.campos.nav; }
   var l = await lerArquivo("dados/locais.json"); S.locais = l ? JSON.parse(l) : [];
   var c = await lerArquivo("dados/campanhas.json"); S.camps = c ? JSON.parse(c) : [];
   $("sync").textContent = "Conectado a " + S.repo;
@@ -247,13 +257,20 @@ async function carregarStats(forcar) {
   var t = await (await fetch(S.sistema.csv + (S.sistema.csv.indexOf("?") > 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })).text();
   var rows = parseCSV(t); var cab = rows.shift() || [];
   var idx = function (rx, def) { for (var i = 0; i < cab.length; i++) if (rx.test(cab[i])) return i; return def; };
-  var iT = 0, iL = idx(/local/i, 1), iV = idx(/visualiz|views/i, 2), iU = idx(/unic|únic/i, 3), iC = idx(/campanh/i, 4), iUp = idx(/ligado|uptime/i, 5), iVer = idx(/vers/i, 6);
+  var iT = 0, iL = idx(/local/i, 1), iV = idx(/visualiz|views/i, 2), iU = idx(/unic|únic/i, 3), iC = idx(/campanh/i, 4), iUp = idx(/ligado|uptime/i, 5), iVer = idx(/vers/i, 6), iCon = idx(/conectad/i, -1), iNav = idx(/navegand/i, -1);
   S.stats = rows.filter(function (r) { return r.length > 2; }).map(function (r) {
     return { t: parseData(r[iT]), local: (r[iL] || "").trim(), v: parseInt(r[iV], 10) || 0, u: parseInt(r[iU], 10) || 0,
-      raw: r[iC] || "", camps: (r[iC] || "").split("-").filter(Boolean), up: r[iUp] || "", ver: r[iVer] || "" };
+      raw: r[iC] || "", camps: (r[iC] || "").split("-").filter(Boolean), up: r[iUp] || "", ver: r[iVer] || "", con: iCon >= 0 && r[iCon] !== "" ? parseInt(r[iCon], 10) : null, nav: iNav >= 0 && r[iNav] !== "" ? parseInt(r[iNav], 10) : null };
   }).filter(function (r) { return r.t; });
   return S.stats;
 }
+var VIVO = null, vivoTimer = null;
+async function lerVivo() {
+  if (!S.sistema || !S.sistema.aovivo) return;
+  try { var j = await (await fetch(S.sistema.aovivo + "?t=" + Date.now(), { cache: "no-store" })).json(); VIVO = j; VIVO.dif = Date.now() - j.agora; } catch (e) { }
+  if (!$("p-locais").classList.contains("hide")) desenharLocais();
+}
+function vivoDe(lid) { if (!VIVO || !VIVO.locais || !VIVO.locais[lid]) return null; var v = VIVO.locais[lid]; return { c: v.c, n: v.n, idade: (VIVO.agora - v.t) / 1000 }; }
 function ultimoContato(lid) {
   if (!S.stats) return null; var u = null;
   S.stats.forEach(function (r) { if (r.local === lid && (!u || r.t > u.t)) u = r; }); return u;
@@ -272,18 +289,27 @@ function abrir(p) {
   if (p === "locais") telaLocais(); if (p === "campanhas") telaCamps(); if (p === "relatorios") telaRel(); if (p === "config") telaConfig();
 }
 async function telaLocais() {
-  var box = $("locais-lista");
-  if (!S.locais.length) { box.innerHTML = '<div class="card muted">Nenhum local ainda. Clique em <b>+ Novo local</b>.</div>'; return; }
+  if (!S.locais.length) { $("locais-lista").innerHTML = '<div class="card muted">Nenhum local ainda. Clique em <b>+ Novo local</b>.</div>'; return; }
   try { await carregarStats(); } catch (e) { }
-  box.innerHTML = '<div class="grid">' + S.locais.map(function (L) {
-    var u = ultimoContato(L.id), on = u && (Date.now() - u.t.getTime()) < 40 * 60000;
-    var cor = !u ? "var(--tx2)" : on ? "var(--ok)" : "var(--bad)", st = !u ? "Sem contato" : on ? "Online" : "Offline";
+  desenharLocais();
+  if (!vivoTimer && S.sistema.aovivo) { lerVivo(); vivoTimer = setInterval(lerVivo, 15000); }
+}
+function desenharLocais() {
+  var box = $("locais-lista"); if (!S.locais.length) return;
+  var tot = 0, totN = 0, temVivo = false;
+  S.locais.forEach(function (L) { var v = vivoDe(L.id); if (v && v.idade < 120) { tot += v.c; totN += v.n; temVivo = true; } });
+  var topo = temVivo ? '<div class="tiles"><div class="tile"><b>' + tot + '</b><span><span style="color:var(--ok)">●</span> conectados agora (todos os locais)</span></div><div class="tile"><b>' + totN + '</b><span>navegando agora</span></div></div>' : "";
+  box.innerHTML = topo + '<div class="grid">' + S.locais.map(function (L) {
+    var u = ultimoContato(L.id), on = u && (Date.now() - u.t.getTime()) < 40 * 60000, v = vivoDe(L.id);
+    if (v) on = v.idade < 120;
+    var cor = !u && !v ? "var(--tx2)" : on ? "var(--ok)" : "var(--bad)", st = !u && !v ? "Sem contato" : on ? "Online" : "Offline";
     var n = slidesHoje(L.id);
     return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + '</b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
       '<div class="muted">' + esc(L.endereco || "") + '</div>' +
       '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + L.min + ' min</td></tr>' +
       '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 5 ? ' <span style="color:var(--warn)">(só 5 aparecem)</span>' : "") + '</td></tr>' +
-      '<tr><td class="muted">Último contato</td><td class="n">' + quandoTxt(u && u.t) + '</td></tr></table>' +
+      '<tr><td class="muted">Aparelhos no Wi-Fi' + (v && on ? ' <span style="color:var(--ok)">● ao vivo</span>' : "") + '</td><td class="n">' + (v && on ? "<b>" + v.c + "</b> conectados · " + v.n + " navegando" : (on && u && u.con != null ? "<b>" + u.con + "</b> conectados · " + (u.nav || 0) + " navegando" : "—")) + '</td></tr>' +
+      '<tr><td class="muted">Último contato</td><td class="n">' + (v ? (v.idade < 60 ? "agora" : quandoTxt(new Date(Date.now() - v.idade * 1000))) : quandoTxt(u && u.t)) + '</td></tr></table>' +
       '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button><button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button></div></div>';
   }).join("") + "</div>";
 }
@@ -529,14 +555,14 @@ $("r-atual").onclick = function () { montarRel(true); };
 // ---------- configurações ----------
 function telaConfig() {
   var s = S.sistema, c = s.campos || {};
-  $("c-form").value = s.form || ""; $("c-csv").value = s.csv || "";
+  $("c-form").value = s.form || ""; $("c-csv").value = s.csv || ""; $("c-aovivo").value = s.aovivo || ""; $("c-chave").value = s.chave || "";
   $("c-f-local").value = c.local || ""; $("c-f-views").value = c.views || ""; $("c-f-uni").value = c.uni || "";
-  $("c-f-camp").value = c.camp || ""; $("c-f-up").value = c.up || ""; $("c-f-ver").value = c.ver || "";
+  $("c-f-camp").value = c.camp || ""; $("c-f-up").value = c.up || ""; $("c-f-ver").value = c.ver || ""; $("c-f-con").value = c.con || ""; $("c-f-nav").value = c.nav || "";
 }
 $("c-salvar").onclick = async function () {
   var f = $("c-form").value.trim().replace(/\/viewform.*$/, "/formResponse");
-  S.sistema.form = f; S.sistema.csv = $("c-csv").value.trim();
-  S.sistema.campos = { local: $("c-f-local").value.trim(), views: $("c-f-views").value.trim(), uni: $("c-f-uni").value.trim(), camp: $("c-f-camp").value.trim(), up: $("c-f-up").value.trim(), ver: $("c-f-ver").value.trim() };
+  S.sistema.form = f; S.sistema.csv = $("c-csv").value.trim(); S.sistema.aovivo = $("c-aovivo").value.trim(); S.sistema.chave = $("c-chave").value.trim();
+  S.sistema.campos = { local: $("c-f-local").value.trim(), views: $("c-f-views").value.trim(), uni: $("c-f-uni").value.trim(), camp: $("c-f-camp").value.trim(), up: $("c-f-up").value.trim(), ver: $("c-f-ver").value.trim(), con: $("c-f-con").value.trim(), nav: $("c-f-nav").value.trim() };
   this.disabled = true;
   try { await gravarTexto("dados/sistema.json", JSON.stringify(S.sistema, null, 1), "painel: configurações"); S.stats = null; toast("Configurações salvas. Gere de novo o script das MikroTiks que já estavam instaladas."); } catch (e) { toast("Erro: " + e.message, 6000); }
   this.disabled = false;
@@ -551,7 +577,8 @@ window.instalar = async function (id) {
   var s = S.sistema, c = s.campos || {};
   var sync = await (await fetch("modelo/sync.rsc", { cache: "no-store" })).text();
   var onl = await (await fetch("modelo/onlogin.rsc", { cache: "no-store" })).text();
-  var rep = { LOCAL: L.id, BASE: "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/", FORM: s.form || "", F_LOCAL: c.local || "", F_VIEWS: c.views || "", F_UNI: c.uni || "", F_CAMP: c.camp || "", F_UP: c.up || "", F_VER: c.ver || "" };
+  var viv = s.aovivo ? (await (await fetch("modelo/aovivo.rsc", { cache: "no-store" })).text()).replace("{{AOVIVO}}", s.aovivo).replace("{{LOCAL}}", L.id).replace("{{CHAVE}}", s.chave || "") : "";
+  var rep = { LOCAL: L.id, BASE: "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/", FORM: s.form || "", F_LOCAL: c.local || "", F_VIEWS: c.views || "", F_UNI: c.uni || "", F_CAMP: c.camp || "", F_UP: c.up || "", F_VER: c.ver || "", F_CON: c.con || "", F_NAV: c.nav || "" };
   sync = sync.replace(/\{\{(\w+)\}\}/g, function (m, k) { return rep[k] != null ? rep[k] : ""; });
   var rsc = [
     "# Wi-Fi com anuncio - instalacao do local: " + L.nome,
@@ -571,6 +598,10 @@ window.instalar = async function (id) {
     '/system script add name=wifi-sync policy=read,write,test,policy,ftp source="' + rosEsc(sync) + '"',
     "/system scheduler remove [find name=wifi-sync]",
     '/system scheduler add name=wifi-sync interval=15m start-time=startup on-event="/system script run wifi-sync"',
+    "/system script remove [find name=wifi-aovivo]",
+    "/system scheduler remove [find name=wifi-aovivo]",
+    viv ? '/system script add name=wifi-aovivo policy=read,write,test source="' + rosEsc(viv) + '"' : "",
+    viv ? '/system scheduler add name=wifi-aovivo interval=30s start-time=startup on-event="/system script run wifi-aovivo"' : "",
     ":delay 2s",
     "/system script run wifi-sync",
     ':put "Instalacao concluida: ' + L.id + '"'
