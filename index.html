@@ -130,6 +130,9 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
   <label>Link da planilha publicada em CSV</label><input id="c-csv">
   <h3 style="margin-top:18px">Conectados ao vivo (Google Apps Script)</h3>
   <div class="row"><div><label>Link do app (termina em /exec)</label><input id="c-aovivo"></div><div style="flex:0 0 220px"><label>Chave das MikroTiks</label><input id="c-chave"></div></div>
+  <h3 style="margin-top:18px">Registro de conexões (Marco Civil)</h3>
+  <p class="sub" style="margin:4px 0 8px">Cada MikroTik envia entrada/saída de cada aparelho (MAC, IP, IP público, data e hora). A planilha é privada: só abre na sua conta Google. Guarde por no mínimo 1 ano.</p>
+  <div class="acts" style="margin-top:0"><a class="btn sec" id="c-reg" target="_blank" rel="noopener" href="#">Abrir planilha de registros</a></div>
   <div class="acts"><button class="btn" id="c-salvar">Salvar configurações</button><button class="btn sec" id="c-portal">Republicar páginas do portal</button><button class="btn bad" id="c-sair">Sair deste navegador</button></div>
  </div>
 </section>
@@ -148,6 +151,7 @@ var PADRAO = {
   campos: { local: "entry.509836486", views: "entry.639474066", uni: "entry.2036194128", camp: "entry.549118924", up: "entry.868056548", ver: "entry.2036148532", con: "entry.837945628", nav: "entry.617331301" },
   aovivo: "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec",
   chave: "b0ae21dd5b0d761b",
+  reg: { form: "https://docs.google.com/forms/d/e/1FAIpQLSd7pFk-Zvb45uGwiLut2_-cNGPFQos1I-hXpz2HSIhC7vtgfQ/formResponse", planilha: "https://docs.google.com/spreadsheets/d/1OjA6oT8_gp-Hr7lw38W6KJzdA_fXDoF1XqrPjzer_tA/edit", e: { local: "entry.816825857", evento: "entry.2055874799", mac: "entry.1565918532", ip: "entry.1038728778", wan: "entry.1797658776", hora: "entry.1156694507" } },
   csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTa4GalDJ9iSzizcm8EtRj3KZuu2lEbiTk1c8dpo4HaPxuHjkHVHmi0CHHSaIzggRXEAhu0yy8VGUuo/pub?gid=67714225&single=true&output=csv"
 };
 var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], shas: {}, stats: null };
@@ -201,6 +205,7 @@ async function carregar() {
   S.sistema = sis ? JSON.parse(sis) : { portal: 0, form: "", campos: {}, csv: "" };
   if (!S.sistema.form) { S.sistema.form = PADRAO.form; S.sistema.campos = PADRAO.campos; S.sistema.csv = PADRAO.csv; }
   if (!S.sistema.aovivo) { S.sistema.aovivo = PADRAO.aovivo; S.sistema.chave = PADRAO.chave; }
+  if (!S.sistema.reg) S.sistema.reg = PADRAO.reg;
   if (S.sistema.campos && !S.sistema.campos.con && S.sistema.form === PADRAO.form) { S.sistema.campos.con = PADRAO.campos.con; S.sistema.campos.nav = PADRAO.campos.nav; }
   var l = await lerArquivo("dados/locais.json"); S.locais = l ? JSON.parse(l) : [];
   var c = await lerArquivo("dados/campanhas.json"); S.camps = c ? JSON.parse(c) : [];
@@ -555,6 +560,7 @@ $("r-atual").onclick = function () { montarRel(true); };
 // ---------- configurações ----------
 function telaConfig() {
   var s = S.sistema, c = s.campos || {};
+  $("c-reg").href = (s.reg && s.reg.planilha) || PADRAO.reg.planilha;
   $("c-form").value = s.form || ""; $("c-csv").value = s.csv || ""; $("c-aovivo").value = s.aovivo || ""; $("c-chave").value = s.chave || "";
   $("c-f-local").value = c.local || ""; $("c-f-views").value = c.views || ""; $("c-f-uni").value = c.uni || "";
   $("c-f-camp").value = c.camp || ""; $("c-f-up").value = c.up || ""; $("c-f-ver").value = c.ver || ""; $("c-f-con").value = c.con || ""; $("c-f-nav").value = c.nav || "";
@@ -577,6 +583,9 @@ window.instalar = async function (id) {
   var s = S.sistema, c = s.campos || {};
   var sync = await (await fetch("modelo/sync.rsc", { cache: "no-store" })).text();
   var onl = await (await fetch("modelo/onlogin.rsc", { cache: "no-store" })).text();
+  var onx = await (await fetch("modelo/onlogout.rsc", { cache: "no-store" })).text();
+  var g = s.reg || PADRAO.reg;
+  var reg = (await (await fetch("modelo/registro.rsc", { cache: "no-store" })).text()).replace(/\{\{(\w+)\}\}/g, function (m, k) { return k === "FORM" ? g.form : k === "LOCAL" ? L.id : k.indexOf("E_") === 0 ? (g.e[k.slice(2).toLowerCase()] || "") : ""; });
   var viv = s.aovivo ? (await (await fetch("modelo/aovivo.rsc", { cache: "no-store" })).text()).replace("{{AOVIVO}}", s.aovivo).replace("{{LOCAL}}", L.id).replace("{{CHAVE}}", s.chave || "") : "";
   var rep = { LOCAL: L.id, BASE: "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/", FORM: s.form || "", F_LOCAL: c.local || "", F_VIEWS: c.views || "", F_UNI: c.uni || "", F_CAMP: c.camp || "", F_UP: c.up || "", F_VER: c.ver || "", F_CON: c.con || "", F_NAV: c.nav || "" };
   sync = sync.replace(/\{\{(\w+)\}\}/g, function (m, k) { return rep[k] != null ? rep[k] : ""; });
@@ -588,7 +597,7 @@ window.instalar = async function (id) {
     "/ip dns set allow-remote-requests=yes",
     ":do { /ip firewall filter disable [find action=fasttrack-connection] } on-error={}",
     ":if ([:len [/ip hotspot user profile find name=anuncio]] = 0) do={ /ip hotspot user profile add name=anuncio }",
-    '/ip hotspot user profile set [find name=anuncio] session-timeout=' + L.min + 'm idle-timeout=none keepalive-timeout=2m shared-users=unlimited add-mac-cookie=no on-login="' + rosEsc(onl) + '"',
+    '/ip hotspot user profile set [find name=anuncio] session-timeout=' + L.min + 'm idle-timeout=none keepalive-timeout=2m shared-users=unlimited add-mac-cookie=no on-login="' + rosEsc(onl) + '" on-logout="' + rosEsc(onx) + '"',
     ":if ([:len [/ip hotspot profile find name=hsprof-wifi]] = 0) do={ /ip hotspot profile add name=hsprof-wifi }",
     "/ip hotspot profile set [find name=hsprof-wifi] hotspot-address=192.168.88.1 dns-name=login.wifi html-directory=flash/wifi login-by=http-pap use-radius=no",
     ":foreach h in=[/ip hotspot find interface=bridge] do={ /ip hotspot set $h profile=hsprof-wifi }",
@@ -603,6 +612,10 @@ window.instalar = async function (id) {
     "/system scheduler remove [find name=wifi-aovivo]",
     viv ? '/system script add name=wifi-aovivo policy=read,write,test source="' + rosEsc(viv) + '"' : "",
     viv ? '/system scheduler add name=wifi-aovivo interval=30s start-time=startup on-event="/system script run wifi-aovivo"' : "",
+    "/system script remove [find name=wifi-registro]",
+    "/system scheduler remove [find name=wifi-registro]",
+    '/system script add name=wifi-registro policy=read,write,test source="' + rosEsc(reg) + '"',
+    '/system scheduler add name=wifi-registro interval=1m start-time=startup on-event="/system script run wifi-registro"',
     ":delay 2s",
     "/system script run wifi-sync",
     ':put "Instalacao concluida: ' + L.id + '"'
