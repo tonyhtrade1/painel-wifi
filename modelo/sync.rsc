@@ -10,7 +10,7 @@
 :local fCon "{{F_CON}}"
 :local fNav "{{F_NAV}}"
 :local dir "flash/wifi/"
-:local versaoScript "3"
+:local versaoScript "4"
 :global icViews
 :global icMacs
 :global icDia
@@ -19,7 +19,7 @@
 :global icCfg
 :if ([:typeof $icViews] != "num") do={ :set icViews 0 }
 :if ([:typeof $icMacs] != "array") do={ :set icMacs [:toarray ""] }
-:if ([:typeof $icSlots] != "array") do={ :set icSlots {"";"";"";"";""} }
+:if ([:typeof $icSlots] != "array") do={ :set icSlots {"";"";"";"";"";"";"";"";"";""} }
 :if ([:typeof $icPortal] != "str") do={ :set icPortal "" }
 :if ([:typeof $icCfg] != "str") do={ :set icCfg "" }
 :local d [/system clock get date]
@@ -87,7 +87,7 @@
             :if ($hi > $hf) do={ :set naHora (($agoraHM >= $hi) or ($agoraHM < $hf)) }
           }
         }
-        :if ($naHora and (($ini = 0) or ($hoje >= $ini)) and (($fim = 0) or ($hoje <= $fim)) and ([:len $imgs] < 5)) do={ :set imgs ($imgs, $arq) }
+        :if ($naHora and (($ini = 0) or ($hoje >= $ini)) and (($fim = 0) or ($hoje <= $fim)) and ([:len $imgs] < 10)) do={ :set imgs ($imgs, $arq) }
       }
     }
   }
@@ -105,7 +105,7 @@
   :local pid [/ip hotspot user profile find name="anuncio"]
   :if ([/ip hotspot user profile get $pid session-timeout] != [:totime ($min . "m")]) do={ /ip hotspot user profile set $pid session-timeout=($min . "m") }
   :if ([/ip hotspot user profile get $pid rate-limit] != $rl) do={ /ip hotspot user profile set $pid rate-limit=$rl }
-  :for i from=0 to=4 do={
+  :for i from=0 to=9 do={
     :local alvo ""
     :if ($i < [:len $imgs]) do={ :set alvo [:pick $imgs $i] }
     :local base2 ($dir . "anuncio" . ($i + 1))
@@ -116,8 +116,11 @@
       :local caminho ($base2 . $ext)
       :local existe ([:len [/file find name=$caminho]] > 0)
       :if ([:len [/file find name=($base2 . $outro)]] > 0) do={ /file remove [find name=($base2 . $outro)] }
+      :local livre [/system resource get free-hdd-space]
       :if ($alvo != [:pick $icSlots $i] or !$existe) do={
-        :do { /tool fetch url=($base . "dados/img/" . $alvo) dst-path=$caminho; :set ($icSlots->$i) $alvo } on-error={}
+        :if ($existe or ($livre > 600000)) do={
+          :do { /tool fetch url=($base . "dados/img/" . $alvo) dst-path=$caminho; :set ($icSlots->$i) $alvo } on-error={}
+        } else={ :log warning ("wifi-sync: sem espaco para " . $alvo) }
       }
       :set camp ($camp . [:pick $alvo 0 ([:len $alvo] - 4)] . "-")
     } else={
