@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi do meu local</title>
+<style>
+:root{--bg:#0f0f10;--s1:#18181b;--s2:#222226;--line:#2e2e33;--tx:#efefef;--tx2:#a1a1aa;--ac:#ffc21a;--ac2:#1a1200;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--series:#d28e05}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--s1);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:18px}header h1 span{color:var(--ac)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--tx2);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:var(--s2);color:var(--tx);border-color:var(--line)}
+#sync{margin-left:auto;font-size:13px;color:var(--tx2)}
+main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
+h2{font-size:20px;margin-bottom:4px}.sub{color:var(--tx2);margin-bottom:18px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+label{display:block;font-size:13px;color:var(--tx2);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 10px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:var(--ac2);border:0;border-radius:9px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--line)}.btn.bad{background:none;color:var(--bad);border:1px solid #5b2323}
+.btn:disabled{opacity:.5;cursor:wait}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--tx2);font-weight:500;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%}
+.thumb{width:54px;height:96px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
+.camp{display:flex;gap:14px;align-items:flex-start}
+.camp .info{flex:1}.muted{color:var(--tx2);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tile b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
+.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px;border-bottom:1px solid var(--line)}
+.chart .b{flex:1;background:var(--series);border-radius:4px 4px 0 0;min-height:1px;position:relative}
+.chart .b:hover{filter:brightness(1.25)}
+.chart .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tx2);white-space:nowrap}
+#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--ac);padding:12px 16px;border-radius:10px;z-index:30;max-width:360px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:6px;margin:0;background:var(--s2);padding:6px 10px;border-radius:8px;color:var(--tx);cursor:pointer}
+.chk input{width:auto}
+.hide{display:none!important}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
+ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
+@media print{header,nav,.noprint,.acts{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff}.chart .b{background:#c47f00}}
+
+.lock{font-size:11px;color:var(--tx2)}
+.midias{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+ <h1>Wi-Fi <span id="t-nome">do meu local</span></h1>
+ <span id="sync"></span>
+ <button class="btn sec hide" id="sair">Sair</button>
+</header>
+<main>
+<section id="p-login" class="card" style="max-width:420px;margin:40px auto">
+ <h2>Entrar</h2><p class="sub">Use o código do local e a senha que você recebeu.</p>
+ <label>Código do local</label><input id="l-cod" autocomplete="username" autocapitalize="off">
+ <label>Senha</label><input id="l-senha" type="password" autocomplete="current-password">
+ <div class="acts"><button class="btn" id="l-ok">Entrar</button></div>
+</section>
+<section id="p-app" class="hide">
+ <div class="tiles">
+  <div class="tile"><b id="v-con">—</b><span>aparelhos conectados agora</span></div>
+  <div class="tile"><b id="v-nav">—</b><span>navegando (já viram o anúncio)</span></div>
+  <div class="tile"><b id="v-slides">—</b><span>slides no ar (máx. 10)</span></div>
+ </div>
+ <div class="card">
+  <h2>Internet dos clientes</h2>
+  <div class="row">
+   <div><label>Tempo de internet (minutos)</label><input id="c-min" type="number" min="1" max="600"></div>
+   <div><label>Velocidade de download por pessoa</label><input id="c-down" placeholder="Ex.: 5M (vazio = sem limite)"></div>
+   <div><label>Velocidade de upload por pessoa</label><input id="c-up" placeholder="Ex.: 2M"></div>
+  </div>
+  <div class="acts"><button class="btn" id="c-ok">Salvar</button></div>
+  <p class="muted" style="margin-top:8px">As mudanças chegam no equipamento em até uns 5 minutos.</p>
+ </div>
+ <div class="card">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Meus anúncios</h2><button class="btn" id="novo" style="margin-left:auto">+ Adicionar anúncio</button></div>
+  <div id="meus" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <h2>Anúncios da rede <span class="lock">🔒 fixos, não podem ser alterados aqui</span></h2>
+  <p class="muted" style="margin-bottom:10px">Eles têm prioridade: os seus completam as vagas até 10 slides.</p>
+  <div id="rede"></div>
+ </div>
+</section>
+</main>
+<div id="modal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;overflow:auto;padding:30px 14px">
+ <div class="card" style="max-width:640px;margin:0 auto" id="modal-c"></div>
+</div>
+<script>
+"use strict";
+var API = "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec";
+var ID = { l: "", s: "" }, D = null, timer = null;
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function toast(msg, ms) { var t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3500); }
+function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+function modal(html) { $("modal-c").innerHTML = html; $("modal").classList.remove("hide"); }
+function fechar() { $("modal").classList.add("hide"); }
+window.fechar = fechar;
+function hoje() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fmtD(s) { return s ? s.split("-").reverse().join("/") : ""; }
+function ehVideo(f) { return /\.mp4$/i.test(f); }
+function raw(f) { return "https://raw.githubusercontent.com/" + D.repo + "/" + D.branch + "/dados/img/" + f; }
+function miniatura(src, video) { return video ? '<div class="thumb" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac);text-align:center">▶<br>vídeo</div>' : '<img class="thumb" loading="lazy" src="' + src + '">'; }
+function noAr(c) { var h = hoje(); return !(c.inicio && h < c.inicio) && !(c.fim && h > c.fim); }
+async function chamar(q) {
+  q.l = ID.l; q.s = ID.s;
+  var r = await fetch(API, { method: "POST", body: JSON.stringify(q) });
+  var j = await r.json();
+  if (j.erro) throw new Error(j.erro);
+  return j;
+}
+async function entrar() {
+  $("sync").textContent = "Carregando...";
+  D = await chamar({ acao: "entrar" });
+  $("p-login").classList.add("hide"); $("p-app").classList.remove("hide"); $("sair").classList.remove("hide");
+  $("t-nome").textContent = D.local.nome;
+  $("c-min").value = D.local.min; $("c-down").value = D.local.down || ""; $("c-up").value = D.local.up || "";
+  desenhar(); $("sync").textContent = "";
+  if (!timer) timer = setInterval(vivo, 15000);
+}
+function desenhar() {
+  var v = D.vivo, ok = v && (D.agora - v.t) < 120000;
+  $("v-con").textContent = ok ? v.c : "—"; $("v-nav").textContent = ok ? v.n : "—";
+  var n = 0; D.rede.concat(D.meus).forEach(function (c) { if (noAr(c)) n += c.arquivos.length; });
+  $("v-slides").textContent = Math.min(n, 10) + (n > 10 ? " (+" + (n - 10) + " fora)" : "");
+  function card(c) {
+    var hs = c.horas || {}, h1 = hs[c.arquivos[0]];
+    return '<div class="card camp" style="margin-bottom:10px;background:var(--bg)"><div class="midias">' + c.arquivos.map(function (f) { return miniatura(raw(f), ehVideo(f)); }).join("") + '</div><div class="info"><b>' + esc(c.nome) + '</b>' + (c.trancado ? ' <span class="lock">🔒</span>' : "") +
+      '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (h1 ? " · das " + h1.de + " às " + h1.ate : "") + (noAr(c) ? "" : " · fora do período") + '</div>' +
+      (c.trancado ? "" : '<div class="acts"><button class="btn bad" onclick="remover(\'' + c.id + '\')">Remover</button></div>') + '</div></div>';
+  }
+  $("meus").innerHTML = D.meus.length ? D.meus.map(card).join("") : '<p class="muted">Você ainda não tem anúncios. Clique em <b>+ Adicionar anúncio</b>.</p>';
+  $("rede").innerHTML = D.rede.length ? D.rede.map(card).join("") : '<p class="muted">Nenhum anúncio da rede neste local.</p>';
+}
+async function vivo() {
+  try { var j = await (await fetch(API + "?t=" + Date.now(), { cache: "no-store" })).json(); D.vivo = j.locais[D.local.id] || null; D.agora = j.agora; desenhar(); } catch (e) { }
+}
+window.remover = async function (id) {
+  var c = D.meus.find(function (x) { return x.id === id; });
+  if (!confirm('Remover o anúncio "' + c.nome + '"?')) return;
+  $("sync").textContent = "Removendo...";
+  try { await chamar({ acao: "remover", id: id }); toast("Anúncio removido."); await entrar(); } catch (e) { toast("Erro: " + e.message, 6000); $("sync").textContent = ""; }
+};
+function prepararImagem(file) {
+  return new Promise(function (ok, erro) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+      var r = Math.min(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
+      x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      var q = 0.85, data;
+      do { data = cv.toDataURL("image/jpeg", q); q -= 0.07; } while (data.length * 0.75 > 380000 && q > 0.4);
+      URL.revokeObjectURL(url); ok(data);
+    };
+    img.onerror = function () { erro(new Error("Imagem inválida: " + file.name)); };
+    img.src = url;
+  });
+}
+function prepararVideo(file) {
+  return new Promise(function (ok, erro) {
+    var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
+    v.onerror = function () { erro(new Error("Não consegui abrir o vídeo " + file.name + ". Use MP4.")); };
+    v.onloadedmetadata = function () {
+      if (v.duration > 10.5) { erro(new Error("O vídeo tem " + Math.round(v.duration) + " s. O máximo é 10 s.")); return; }
+      var tipos = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"], tipo = null;
+      if (window.MediaRecorder) for (var i = 0; i < tipos.length; i++) if (MediaRecorder.isTypeSupported(tipos[i])) { tipo = tipos[i]; break; }
+      if (!tipo) {
+        if (/mp4/.test(file.type) && file.size <= 1600000) { var fr0 = new FileReader(); fr0.onload = function () { ok({ data: fr0.result, ext: "mp4" }); }; fr0.readAsDataURL(file); return; }
+        erro(new Error("Este navegador não converte vídeo. Use o Chrome atualizado no computador, ou envie um MP4 de até 1,5 MB.")); return;
+      }
+      var W = 540, H = 960, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
+      var rec = new MediaRecorder(cv.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 900000 }), partes = [];
+      rec.ondataavailable = function (e) { if (e.data.size) partes.push(e.data); };
+      rec.onstop = function () {
+        var blob = new Blob(partes, { type: "video/mp4" }), fr = new FileReader();
+        fr.onload = function () { URL.revokeObjectURL(v.src); ok({ data: fr.result, ext: "mp4", kb: Math.round(blob.size / 1024) }); };
+        fr.readAsDataURL(blob);
+      };
+      function desenha() {
+        x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+        var r = Math.min(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
+        x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+        if (!v.ended && !v.paused) requestAnimationFrame(desenha);
+      }
+      v.onended = function () { setTimeout(function () { rec.stop(); }, 100); };
+      rec.start(250); v.play().then(desenha).catch(function (e) { erro(e); });
+    };
+  });
+}
+function prepararMidia(file) {
+  if (/^video\//.test(file.type)) return prepararVideo(file);
+  return prepararImagem(file).then(function (d) { return { data: d, ext: "jpg" }; });
+}
+
+function prepararMidia(file) {
+  if (/^video\//.test(file.type)) return prepararVideo(file);
+  return prepararImagem(file).then(function (d) { return { data: d, ext: "jpg" }; });
+}
+function novoAnuncio() {
+  var novas = [];
+  modal('<h2>Novo anúncio</h2>' +
+    '<label>Nome do anúncio</label><input id="a-nome" placeholder="Ex.: Promoção de sexta">' +
+    '<div class="row"><div><label>Início</label><input id="a-ini" type="date" value="' + hoje() + '"></div><div><label>Fim (vazio = sem fim)</label><input id="a-fim" type="date"></div></div>' +
+    '<div class="row"><div><label>Mostrar das (opcional)</label><input id="a-de" type="time"></div><div><label>até as</label><input id="a-ate" type="time"></div></div>' +
+    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som.</label><input type="file" id="a-img" accept="image/*,video/mp4,video/*" multiple><div id="a-conv" class="muted"></div>' +
+    '<div id="a-prev" class="midias" style="margin-top:8px"></div>' +
+    '<div class="acts"><button class="btn" id="a-ok">Publicar</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>');
+  function prev() {
+    $("a-prev").innerHTML = novas.map(function (d, i) { return '<div style="position:relative">' + (d.ext === "mp4" ? '<video class="thumb" muted autoplay loop playsinline src="' + d.data + '"></video>' : '<img class="thumb" src="' + d.data + '">') + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button></div>'; }).join("");
+    Array.prototype.forEach.call($("a-prev").querySelectorAll("button"), function (b) { b.onclick = function () { novas.splice(+b.dataset.n, 1); prev(); }; });
+  }
+  $("a-img").onchange = async function () {
+    var fs = Array.prototype.slice.call(this.files); this.value = "";
+    for (var i = 0; i < fs.length; i++) {
+      if (/^video\//.test(fs[i].type)) $("a-conv").textContent = "Convertendo vídeo " + fs[i].name + "... (leva o tempo do vídeo)";
+      try { novas.push(await prepararMidia(fs[i])); } catch (e) { toast(e.message, 6000); }
+      $("a-conv").textContent = "";
+    }
+    prev();
+  };
+  $("a-ok").onclick = async function () {
+    var nome = $("a-nome").value.trim(); if (!nome) { toast("Dê um nome ao anúncio."); return; }
+    if (!novas.length) { toast("Escolha pelo menos uma imagem ou vídeo."); return; }
+    var ini = $("a-ini").value, fim = $("a-fim").value; if (ini && fim && fim < ini) { toast("A data de fim é antes do início."); return; }
+    var de = $("a-de").value, ate = $("a-ate").value; if (!!de !== !!ate) { toast("Preencha os dois horários ou deixe os dois vazios."); return; }
+    this.disabled = true; this.textContent = "Enviando...";
+    try {
+      await chamar({ acao: "adicionar", nome: nome, inicio: ini, fim: fim, de: de, ate: ate, midias: novas.map(function (d) { return { b64: d.data.split(",")[1], ext: d.ext }; }) });
+      fechar(); toast("Anúncio publicado. Chega no equipamento em até uns 5 minutos.", 5000); await entrar();
+    } catch (e) { toast("Erro: " + e.message, 7000); this.disabled = false; this.textContent = "Publicar"; }
+  };
+}
+$("novo").onclick = novoAnuncio;
+$("c-ok").onclick = async function () {
+  var b = this; b.disabled = true;
+  try { await chamar({ acao: "config", min: $("c-min").value, down: $("c-down").value, up: $("c-up").value }); toast("Salvo. Chega no equipamento em até uns 5 minutos.", 5000); }
+  catch (e) { toast("Erro: " + e.message, 6000); }
+  b.disabled = false;
+};
+$("l-ok").onclick = async function () {
+  ID.l = $("l-cod").value.trim().toLowerCase(); ID.s = $("l-senha").value;
+  if (!ID.l || !ID.s) { toast("Preencha código e senha."); return; }
+  this.disabled = true;
+  try { await entrar(); ss("wl", ID.l); ss("ws", ID.s); } catch (e) { toast(e.message, 6000); $("sync").textContent = ""; }
+  this.disabled = false;
+};
+$("l-senha").onkeydown = function (e) { if (e.key === "Enter") $("l-ok").click(); };
+$("sair").onclick = function () { ss("wl", null); ss("ws", null); location.hash = ""; location.reload(); };
+(function () {
+  var h = decodeURIComponent(location.hash.slice(1)); if (h) $("l-cod").value = h;
+  if (ss("wl") && ss("ws")) { ID.l = ss("wl"); ID.s = ss("ws"); entrar().catch(function (e) { toast(e.message, 6000); $("sync").textContent = ""; }); }
+})();
+</script>
+</body>
+</html>

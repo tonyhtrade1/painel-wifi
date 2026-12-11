@@ -154,7 +154,7 @@ var PADRAO = {
   reg: { form: "https://docs.google.com/forms/d/e/1FAIpQLSd7pFk-Zvb45uGwiLut2_-cNGPFQos1I-hXpz2HSIhC7vtgfQ/formResponse", planilha: "https://docs.google.com/spreadsheets/d/1OjA6oT8_gp-Hr7lw38W6KJzdA_fXDoF1XqrPjzer_tA/edit", e: { local: "entry.816825857", evento: "entry.2055874799", mac: "entry.1565918532", ip: "entry.1038728778", wan: "entry.1797658776", hora: "entry.1156694507" } },
   csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTa4GalDJ9iSzizcm8EtRj3KZuu2lEbiTk1c8dpo4HaPxuHjkHVHmi0CHHSaIzggRXEAhu0yy8VGUuo/pub?gid=67714225&single=true&output=csv"
 };
-var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], shas: {}, stats: null };
+var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], dono: {}, shas: {}, stats: null };
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function toast(msg, ms) { var t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3500); }
@@ -196,6 +196,10 @@ async function apagar(caminho, msg) {
   await gh("/contents/" + caminho, { method: "DELETE", body: { message: msg || ("painel: apaga " + caminho), sha: S.shas[caminho], branch: S.branch } });
   delete S.shas[caminho];
 }
+async function porteiro(q) {
+  var r = await fetch(S.sistema.aovivo || PADRAO.aovivo, { method: "POST", body: JSON.stringify(q) });
+  var j = await r.json(); if (j.erro) throw new Error("Porteiro: " + j.erro); return j;
+}
 function rawUrl(c) { return "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/" + c; }
 
 // ---------- carregar ----------
@@ -209,14 +213,26 @@ async function carregar() {
   if (S.sistema.campos && !S.sistema.campos.con && S.sistema.form === PADRAO.form) { S.sistema.campos.con = PADRAO.campos.con; S.sistema.campos.nav = PADRAO.campos.nav; }
   var l = await lerArquivo("dados/locais.json"); S.locais = l ? JSON.parse(l) : [];
   var c = await lerArquivo("dados/campanhas.json"); S.camps = c ? JSON.parse(c) : [];
+  await carregarDono();
   $("sync").textContent = "Conectado a " + S.repo;
   if (!S.sistema.portal) { try { await publicarPortal(); } catch (e) { toast("Não consegui publicar o portal: " + e.message, 6000); } }
 }
+async function carregarDono() {
+  S.dono = {};
+  for (var i = 0; i < S.locais.length; i++) {
+    var L = S.locais[i]; if (!L.resp) continue;
+    try { var t = await lerArquivo("dados/dono/" + L.id + ".json"); S.dono[L.id] = t ? JSON.parse(t) : { camps: [] }; } catch (e) { S.dono[L.id] = { camps: [] }; }
+    S.dono[L.id].camps = S.dono[L.id].camps || [];
+  }
+}
+function donoDe(L) { return L && L.resp ? (S.dono[L.id] || { camps: [] }) : null; }
+function efetivo(L) { var d = donoDe(L), r = { min: L.min, down: L.down || "", up: L.up || "" }; if (d) { if (d.min) r.min = d.min; if (d.down !== undefined) { r.down = d.down || ""; r.up = d.up || ""; } } return r; }
 async function salvarTudo(msg) {
   $("sync").textContent = "Salvando...";
+  await carregarDono();
   await gravarTexto("dados/locais.json", JSON.stringify(S.locais, null, 1), msg);
   await gravarTexto("dados/campanhas.json", JSON.stringify(S.camps, null, 1), msg);
-  for (var i = 0; i < S.locais.length; i++) await gravarTexto("cfg/" + S.locais[i].id + ".txt", cfgLocal(S.locais[i]), msg);
+  for (var i = 0; i < S.locais.length; i++) { if (S.locais[i].resp) delete S.shas["cfg/" + S.locais[i].id + ".txt"]; await gravarTexto("cfg/" + S.locais[i].id + ".txt", cfgLocal(S.locais[i]), msg); }
   $("sync").textContent = "Salvo · chega nas MikroTiks em poucos minutos";
 }
 function hm(s) { return String(parseInt(s.replace(":", ""), 10) || 0); }
@@ -225,9 +241,11 @@ function campsDoLocal(lid) {
   return S.camps.filter(function (c) { return !c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(lid) >= 0); });
 }
 function cfgLocal(L) {
-  var linhas = ["v=" + Date.now(), "nome=" + L.nome, "seg=" + L.seg, "min=" + L.min, "down=" + (L.down || ""), "up=" + (L.up || ""), "portal=" + (S.sistema.portal || 0)];
+  var ef = efetivo(L);
+  var linhas = ["v=" + Date.now(), "nome=" + L.nome, "seg=" + L.seg, "min=" + ef.min, "down=" + ef.down, "up=" + ef.up, "portal=" + (S.sistema.portal || 0)];
   if (L.link) { linhas.push("link=" + L.link); linhas.push("linktxt=" + (L.linktxt || "Saiba mais")); }
-  campsDoLocal(L.id).forEach(function (c) { arqs(c).forEach(function (f) { var h = (c.horas || {})[f]; linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim) + (h && h.de && h.ate && h.de !== h.ate ? ";" + hm(h.de) + ";" + hm(h.ate) : "")); }); });
+  var d = donoDe(L);
+  campsDoLocal(L.id).concat(d ? d.camps.filter(function (c) { return !c.pausada; }) : []).forEach(function (c) { arqs(c).forEach(function (f) { var h = (c.horas || {})[f]; linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim) + (h && h.de && h.ate && h.de !== h.ate ? ";" + hm(h.de) + ";" + hm(h.ate) : "")); }); });
   return linhas.join("\n") + "\n";
 }
 async function publicarPortal() {
@@ -312,8 +330,9 @@ function desenharLocais() {
     var n = slidesHoje(L.id);
     return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + '</b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
       '<div class="muted">' + esc(L.endereco || "") + '</div>' +
-      '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + L.min + ' min</td></tr>' +
-      '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 10 ? ' <span style="color:var(--warn)">(só 10 entram)</span>' : "") + '</td></tr>' +
+      '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + efetivo(L).min + ' min</td></tr>' +
+      '<tr><td class="muted">Velocidade</td><td class="n">' + (efetivo(L).down ? esc(efetivo(L).down) + " ↓ / " + esc(efetivo(L).up) + " ↑" : "sem limite") + '</td></tr>' +
+      '<tr><td class="muted">Responsável</td><td class="n">' + (L.resp ? '<span style="color:var(--ok)">sim</span> · ' + donoDe(L).camps.length + ' anúncio(s) dele' : "não") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 10 ? ' <span style="color:var(--warn)">(só 10 entram)</span>' : "") + '</td></tr>' +
       '<tr><td class="muted">Aparelhos no Wi-Fi' + (v && on ? ' <span style="color:var(--ok)">● ao vivo</span>' : "") + '</td><td class="n">' + (v && on ? "<b>" + v.c + "</b> conectados · " + v.n + " navegando" : (on && u && u.con != null ? "<b>" + u.con + "</b> conectados · " + (u.nav || 0) + " navegando" : "—")) + '</td></tr>' +
       '<tr><td class="muted">Último contato</td><td class="n">' + (v ? (v.idade < 60 ? "agora" : quandoTxt(new Date(Date.now() - v.idade * 1000))) : quandoTxt(u && u.t)) + '</td></tr></table>' +
       '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button><button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button></div></div>';
@@ -324,14 +343,26 @@ function modal(html) { $("modal-c").innerHTML = html; $("modal").classList.remov
 function fechar() { $("modal").classList.add("hide"); }
 window.editarLocal = function (id) {
   var L = S.locais.find(function (x) { return x.id === id; }) || { id: "", nome: "", endereco: "", seg: 12, min: 7, down: "", up: "", link: "", linktxt: "" };
+  var ef = L.id ? efetivo(L) : { min: L.min, down: L.down, up: L.up };
+  var linkResp = location.origin + location.pathname.replace(/[^\/]*$/, "") + "local.html#" + L.id;
   modal('<h2>' + (id ? "Editar local" : "Novo local") + '</h2>' +
     campo("e-nome", "Nome do local", L.nome, 'placeholder="Ex.: Distribuidora Ice Cold"') + campo("e-end", "Endereço / observação", L.endereco) +
-    '<div class="row"><div>' + campo("e-seg", "Tempo do anúncio (segundos)", L.seg, 'type="number" min="3" max="60"') + '</div><div>' + campo("e-min", "Tempo de internet (minutos)", L.min, 'type="number" min="1" max="600"') + '</div></div>' +
-    '<div class="row"><div>' + campo("e-down", "Velocidade de download por pessoa", L.down, 'placeholder="Ex.: 5M (vazio = sem limite)"') + '</div><div>' + campo("e-up", "Velocidade de upload por pessoa", L.up, 'placeholder="Ex.: 2M"') + '</div></div>' +
+    '<div class="row"><div>' + campo("e-seg", "Tempo do anúncio (segundos)", L.seg, 'type="number" min="3" max="60"') + '</div><div>' + campo("e-min", "Tempo de internet (minutos)", ef.min, 'type="number" min="1" max="600"') + '</div></div>' +
+    '<div class="row"><div>' + campo("e-down", "Velocidade de download por pessoa", ef.down, 'placeholder="Ex.: 5M (vazio = sem limite)"') + '</div><div>' + campo("e-up", "Velocidade de upload por pessoa", ef.up, 'placeholder="Ex.: 2M"') + '</div></div>' +
     campo("e-link", "Botão depois de liberar (link, opcional)", L.link, 'placeholder="https://wa.me/55..."') + campo("e-linktxt", "Texto do botão", L.linktxt, 'placeholder="Pedir no WhatsApp"') +
+    '<h3 style="margin-top:18px">Responsável do local</h3>' +
+    '<div class="chk" style="margin-top:6px"><label><input type="checkbox" id="e-resp"' + (L.resp ? " checked" : "") + '>Este local tem responsável (ele pode pôr e tirar os próprios anúncios e mudar tempo e velocidade)</label></div>' +
+    '<div id="e-resp-box" class="' + (L.resp ? "" : "hide") + '">' +
+    campo("e-senha", "Senha do responsável (mín. 6 caracteres; deixe vazio para manter a atual)", "", 'type="password" autocomplete="new-password"') +
+    (L.id ? '<p class="muted" style="margin-top:6px">Página do responsável: <a href="' + esc(linkResp) + '" target="_blank" style="color:var(--ac)">' + esc(linkResp) + '</a><br>Código do local: <b>' + esc(L.id) + '</b></p>' : '<p class="muted" style="margin-top:6px">O link e o código aparecem depois de salvar.</p>') +
+    '</div>' +
     '<div class="acts"><button class="btn" id="e-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="e-del" style="margin-left:auto">Excluir local</button>' : "") + '</div>');
+  $("e-resp").onchange = function () { $("e-resp-box").classList.toggle("hide", !this.checked); };
   $("e-ok").onclick = async function () {
     var nome = $("e-nome").value.trim(); if (!nome) { toast("Dê um nome ao local."); return; }
+    var resp = $("e-resp").checked, senha = $("e-senha").value;
+    if (senha && senha.length < 6) { toast("A senha precisa ter pelo menos 6 caracteres."); return; }
+    if (resp && !L.resp && !senha) { toast("Defina uma senha para o responsável."); return; }
     var down = $("e-down").value.trim().toUpperCase(), up = $("e-up").value.trim().toUpperCase();
     var vel = /^\d+(\.\d+)?[KM]?$/;
     if ((down && !vel.test(down)) || (up && !vel.test(up))) { toast("Velocidade deve ser como 5M ou 512K."); return; }
@@ -339,10 +370,23 @@ window.editarLocal = function (id) {
     var link = $("e-link").value.trim(); if (link && !/^https?:\/\//.test(link)) { toast("O link precisa começar com https://"); return; }
     var novo = { id: L.id || (slug(nome) + "-" + Math.random().toString(36).slice(2, 5)), nome: nome, endereco: $("e-end").value.trim(),
       seg: Math.max(3, Math.min(60, parseInt($("e-seg").value, 10) || 12)), min: Math.max(1, Math.min(600, parseInt($("e-min").value, 10) || 7)),
-      down: down, up: up, link: link, linktxt: $("e-linktxt").value.trim() };
+      down: down, up: up, link: link, linktxt: $("e-linktxt").value.trim(), resp: resp };
     var i = S.locais.findIndex(function (x) { return x.id === novo.id; }); if (i >= 0) S.locais[i] = novo; else S.locais.push(novo);
     this.disabled = true;
-    try { await salvarTudo("painel: local " + novo.nome); fechar(); toast("Local salvo."); telaLocais(); } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; }
+    try {
+      if (resp && (senha || !L.resp)) await porteiro({ acao: "senha", token: S.token, l: novo.id, s: senha });
+      if (!resp && L.resp) await porteiro({ acao: "senha", token: S.token, l: novo.id, s: "" });
+      if (resp) {
+        await carregarDono(); var d = S.dono[novo.id] || { camps: [] };
+        var ef0 = L.id ? efetivo(L) : {};
+        if (ef0.min != novo.min || ef0.down !== novo.down || ef0.up !== novo.up || !S.shas["dados/dono/" + novo.id + ".json"]) {
+          d.min = novo.min; d.down = novo.down; d.up = novo.up; d.camps = d.camps || [];
+          await gravarTexto("dados/dono/" + novo.id + ".json", JSON.stringify(d, null, 1), "painel: responsável " + novo.id);
+        }
+      }
+      await salvarTudo("painel: local " + novo.nome); fechar(); toast("Local salvo."); telaLocais();
+      if (resp && !L.resp) editarLocal(novo.id);
+    } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; }
   };
   if (id) $("e-del").onclick = async function () {
     if (!confirm("Excluir o local \"" + L.nome + "\"? A MikroTik dele deixa de receber atualizações.")) return;
@@ -366,7 +410,7 @@ function ehVideo(f) { return /\.mp4$/i.test(f); }
 function miniatura(src, video) { return video ? '<div class="thumb" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac);text-align:center">▶<br>vídeo</div>' : '<img class="thumb" loading="lazy" src="' + src + '">'; }
 function arqs(c) { return c.arquivos && c.arquivos.length ? c.arquivos : (c.arquivo ? [c.arquivo] : []); }
 function noAr(c) { var h = hoje(); return !c.pausada && !(c.inicio && h < c.inicio) && !(c.fim && h > c.fim); }
-function slidesHoje(lid) { var n = 0; campsDoLocal(lid).forEach(function (c) { if (noAr(c)) n += arqs(c).length; }); return n; }
+function slidesHoje(lid) { var n = 0, L = S.locais.find(function (x) { return x.id === lid; }), d = donoDe(L); campsDoLocal(lid).concat(d ? d.camps : []).forEach(function (c) { if (noAr(c)) n += arqs(c).length; }); return n; }
 var filtroLocal = "";
 function cardCamp(c) {
   var st = statusCamp(c), a = arqs(c);
@@ -376,6 +420,24 @@ function cardCamp(c) {
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (c.locais === "todos" ? " · em todos os locais" : "") + '</div>' +
     '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
 }
+function cardDono(L, c) {
+  var a = arqs(c), st = statusCamp(c), h1 = (c.horas || {})[a[0]];
+  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + a.slice(0, 3).map(function (f) { return miniatura(rawUrl("dados/img/" + f), ehVideo(f)); }).join("") + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
+    '<div class="muted">Do responsável · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + '</div>' +
+    '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (h1 ? " · das " + h1.de + " às " + h1.ate : "") + '</div>' +
+    '<div class="acts"><button class="btn bad" onclick="removerDono(\'' + L.id + '\',\'' + c.id + '\')">Remover</button></div></div></div>';
+}
+window.removerDono = async function (lid, cid) {
+  await carregarDono(); var d = S.dono[lid], c = d && d.camps.find(function (x) { return x.id === cid; }); if (!c) { telaCamps(); return; }
+  if (!confirm('Remover o anúncio "' + c.nome + '" do responsável?')) return;
+  d.camps = d.camps.filter(function (x) { return x.id !== cid; });
+  try {
+    await gravarTexto("dados/dono/" + lid + ".json", JSON.stringify(d, null, 1), "painel: remove anúncio do responsável");
+    await salvarTudo("painel: remove anúncio do responsável");
+    for (var i = 0; i < arqs(c).length; i++) await apagar("dados/img/" + arqs(c)[i]);
+    telaCamps(); toast("Removido.");
+  } catch (e) { toast("Erro: " + e.message, 6000); }
+};
 function telaCamps() {
   var box = $("camp-lista");
   if (!S.locais.length) { box.innerHTML = '<div class="card muted">Cadastre um local primeiro, na aba <b>Locais</b>.</div>'; return; }
@@ -388,7 +450,8 @@ function telaCamps() {
     return '<div style="margin:6px 0 22px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:18px">' + esc(L.nome) + '</h3>' +
       '<span class="pill" style="' + (n > 10 ? "border-color:var(--warn);color:var(--warn)" : "") + '">' + n + ' de 10 slides no ar hoje' + (n > 10 ? " · só os 10 primeiros entram" : "") + '</span>' +
       '<button class="btn" style="margin-left:auto" onclick="editarCamp(\'\',\'' + L.id + '\')">+ Anunciante neste local</button></div>' +
-      (cs.length ? cs.map(cardCamp).join("") : '<div class="card muted">Nenhum anunciante neste local ainda.</div>') + '</div>';
+      (cs.length ? cs.map(cardCamp).join("") : '<div class="card muted">Nenhum anunciante neste local ainda.</div>') +
+      (L.resp ? '<h3 style="font-size:15px;margin:14px 0 8px;color:var(--tx2)">Anúncios do responsável</h3>' + (donoDe(L).camps.length ? donoDe(L).camps.map(function (c) { return cardDono(L, c); }).join("") : '<div class="card muted">O responsável ainda não colocou anúncios.</div>') : "") + '</div>';
   }).join("");
 }
 function prepararImagem(file) {
