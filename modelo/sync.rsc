@@ -10,7 +10,7 @@
 :local fCon "{{F_CON}}"
 :local fNav "{{F_NAV}}"
 :local dir "flash/wifi/"
-:local versaoScript "2"
+:local versaoScript "3"
 :global icViews
 :global icMacs
 :global icDia
@@ -31,6 +31,12 @@
   :local m ([:find $meses [:pick $d 0 3]] / 3 + 1)
   :set hoje ([:tonum [:pick $d 7 11]] * 10000 + $m * 100 + [:tonum [:pick $d 4 6]])
 }
+:local tm [:tostr [/system clock get time]]
+:local hh [:pick $tm 0 2]
+:local mm [:pick $tm 3 5]
+:if ([:pick $hh 0 1] = "0") do={ :set hh [:pick $hh 1 2] }
+:if ([:pick $mm 0 1] = "0") do={ :set mm [:pick $mm 1 2] }
+:local agoraHM ([:tonum $hh] * 100 + [:tonum $mm])
 :if ($icDia != $hoje) do={ :set icMacs [:toarray ""]; :set icDia $hoje }
 :local ok true
 :do { /file remove [find name="ic-cfg.txt"] } on-error={}
@@ -66,8 +72,22 @@
         :local resto [:pick $v ($a + 1) [:len $v]]
         :local b [:find $resto ";"]
         :local ini [:tonum [:pick $resto 0 $b]]
-        :local fim [:tonum [:pick $resto ($b + 1) [:len $resto]]]
-        :if ((($ini = 0) or ($hoje >= $ini)) and (($fim = 0) or ($hoje <= $fim)) and ([:len $imgs] < 5)) do={ :set imgs ($imgs, $arq) }
+        :local r2 [:pick $resto ($b + 1) [:len $resto]]
+        :local c2 [:find $r2 ";"]
+        :local fim 0
+        :local naHora true
+        :if ([:typeof $c2] = "nil") do={ :set fim [:tonum $r2] } else={
+          :set fim [:tonum [:pick $r2 0 $c2]]
+          :local r3 [:pick $r2 ($c2 + 1) [:len $r2]]
+          :local c3 [:find $r3 ";"]
+          :if ([:typeof $c3] != "nil") do={
+            :local hi [:tonum [:pick $r3 0 $c3]]
+            :local hf [:tonum [:pick $r3 ($c3 + 1) [:len $r3]]]
+            :if ($hi < $hf) do={ :set naHora (($agoraHM >= $hi) and ($agoraHM < $hf)) }
+            :if ($hi > $hf) do={ :set naHora (($agoraHM >= $hi) or ($agoraHM < $hf)) }
+          }
+        }
+        :if ($naHora and (($ini = 0) or ($hoje >= $ini)) and (($fim = 0) or ($hoje <= $fim)) and ([:len $imgs] < 5)) do={ :set imgs ($imgs, $arq) }
       }
     }
   }
