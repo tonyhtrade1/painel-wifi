@@ -90,7 +90,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 </section>
 
 <section id="p-campanhas" class="hide">
- <h2>Anunciantes</h2><p class="sub">Separados por local. Cada anunciante tem suas datas e uma ou mais imagens verticais (1080×1920). Cada local mostra até 5 slides ao mesmo tempo.</p>
+ <h2>Anunciantes</h2><p class="sub">Separados por local. Cada anunciante tem suas datas e uma ou mais imagens verticais (1080×1920). Cada local guarda até 10 slides; cada pessoa vê alguns deles, em rodízio.</p>
  <div id="camp-lista"></div>
  
 </section>
@@ -313,7 +313,7 @@ function desenharLocais() {
     return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + '</b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
       '<div class="muted">' + esc(L.endereco || "") + '</div>' +
       '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + L.min + ' min</td></tr>' +
-      '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 5 ? ' <span style="color:var(--warn)">(só 5 aparecem)</span>' : "") + '</td></tr>' +
+      '<tr><td class="muted">Velocidade</td><td class="n">' + (L.down ? esc(L.down) + " ↓ / " + esc(L.up) + " ↑" : "sem limite") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 10 ? ' <span style="color:var(--warn)">(só 10 entram)</span>' : "") + '</td></tr>' +
       '<tr><td class="muted">Aparelhos no Wi-Fi' + (v && on ? ' <span style="color:var(--ok)">● ao vivo</span>' : "") + '</td><td class="n">' + (v && on ? "<b>" + v.c + "</b> conectados · " + v.n + " navegando" : (on && u && u.con != null ? "<b>" + u.con + "</b> conectados · " + (u.nav || 0) + " navegando" : "—")) + '</td></tr>' +
       '<tr><td class="muted">Último contato</td><td class="n">' + (v ? (v.idade < 60 ? "agora" : quandoTxt(new Date(Date.now() - v.idade * 1000))) : quandoTxt(u && u.t)) + '</td></tr></table>' +
       '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button><button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button></div></div>';
@@ -386,7 +386,7 @@ function telaCamps() {
     var cs = campsDoLocal(L.id).concat(S.camps.filter(function (c) { return c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(L.id) >= 0); }));
     var n = slidesHoje(L.id);
     return '<div style="margin:6px 0 22px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:18px">' + esc(L.nome) + '</h3>' +
-      '<span class="pill" style="' + (n > 5 ? "border-color:var(--warn);color:var(--warn)" : "") + '">' + n + ' de 5 slides no ar hoje' + (n > 5 ? " · só as 5 primeiras aparecem" : "") + '</span>' +
+      '<span class="pill" style="' + (n > 10 ? "border-color:var(--warn);color:var(--warn)" : "") + '">' + n + ' de 10 slides no ar hoje' + (n > 10 ? " · só os 10 primeiros entram" : "") + '</span>' +
       '<button class="btn" style="margin-left:auto" onclick="editarCamp(\'\',\'' + L.id + '\')">+ Anunciante neste local</button></div>' +
       (cs.length ? cs.map(cardCamp).join("") : '<div class="card muted">Nenhum anunciante neste local ainda.</div>') + '</div>';
   }).join("");
@@ -484,7 +484,7 @@ window.editarCamp = function (id, localPadrao) {
       try { var m = await prepararMidia(fs[i]); novas.push(m); if (m.kb > 1800) toast("Vídeo ficou com " + m.kb + " KB. Vídeos grandes podem não caber na MikroTik; prefira até 1,5 MB.", 7000); } catch (e) { toast(e.message, 6000); }
       $("c-conv").textContent = "";
     }
-    if (atuais.length + novas.length > 5) toast("Atenção: cada local mostra no máximo 5 slides ao mesmo tempo. Use os horários para revezar mais anúncios ao longo do dia.", 6000);
+    if (atuais.length + novas.length > 10) toast("Atenção: cada local guarda no máximo 10 slides ao mesmo tempo. Use os horários para revezar mais anúncios ao longo do dia.", 6000);
     prev();
   };
   $("c-ok").onclick = async function () {
