@@ -219,6 +219,7 @@ async function salvarTudo(msg) {
   for (var i = 0; i < S.locais.length; i++) await gravarTexto("cfg/" + S.locais[i].id + ".txt", cfgLocal(S.locais[i]), msg);
   $("sync").textContent = "Salvo · chega nas MikroTiks em poucos minutos";
 }
+function hm(s) { return String(parseInt(s.replace(":", ""), 10) || 0); }
 function d8(s) { return s ? s.replace(/-/g, "") : "0"; }
 function campsDoLocal(lid) {
   return S.camps.filter(function (c) { return !c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(lid) >= 0); });
@@ -226,7 +227,7 @@ function campsDoLocal(lid) {
 function cfgLocal(L) {
   var linhas = ["v=" + Date.now(), "nome=" + L.nome, "seg=" + L.seg, "min=" + L.min, "down=" + (L.down || ""), "up=" + (L.up || ""), "portal=" + (S.sistema.portal || 0)];
   if (L.link) { linhas.push("link=" + L.link); linhas.push("linktxt=" + (L.linktxt || "Saiba mais")); }
-  campsDoLocal(L.id).forEach(function (c) { arqs(c).forEach(function (f) { linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim)); }); });
+  campsDoLocal(L.id).forEach(function (c) { arqs(c).forEach(function (f) { var h = (c.horas || {})[f]; linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim) + (h && h.de && h.ate && h.de !== h.ate ? ";" + hm(h.de) + ";" + hm(h.ate) : "")); }); });
   return linhas.join("\n") + "\n";
 }
 async function publicarPortal() {
@@ -371,7 +372,7 @@ function cardCamp(c) {
   var st = statusCamp(c), a = arqs(c);
   var thumbs = a.slice(0, 3).map(function (f) { return miniatura(rawUrl("dados/img/" + f), ehVideo(f)); }).join("") + (a.length > 3 ? '<span class="muted" style="align-self:center">+' + (a.length - 3) + '</span>' : "");
   return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + thumbs + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + (a.some(ehVideo) ? " (com vídeo)" : "") + '</div>' +
+    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + (a.some(ehVideo) ? " (com vídeo)" : "") + (a.some(function (f) { var h = (c.horas || {})[f]; return h && h.de && h.ate; }) ? " · ⏰ com horário" : "") + '</div>' +
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (c.locais === "todos" ? " · em todos os locais" : "") + '</div>' +
     '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
 }
@@ -444,21 +445,35 @@ function prepararMidia(file) {
 window.editarCamp = function (id, localPadrao) {
   var c = S.camps.find(function (x) { return x.id === id; }) || { id: "", nome: "", cliente: "", inicio: hoje(), fim: "", locais: localPadrao ? [localPadrao] : "todos" };
   var todos = c.locais === "todos";
-  var atuais = arqs(c).slice(), novas = [];
+  var atuais = arqs(c).slice(), novas = [], horas = JSON.parse(JSON.stringify(c.horas || {}));
   var chk = S.locais.map(function (L) { return '<label><input type="checkbox" class="e-loc" value="' + L.id + '"' + (todos || (c.locais || []).indexOf(L.id) >= 0 ? " checked" : "") + '>' + esc(L.nome) + '</label>'; }).join("");
   modal('<h2>' + (id ? "Editar anunciante" : "Novo anunciante") + '</h2>' +
     campo("c-cli", "Anunciante", c.cliente, 'placeholder="Ex.: Ice Cold Beer"') + campo("c-nome", "Nome da campanha", c.nome, 'placeholder="Ex.: Copão de verão"') +
     '<div class="row"><div>' + campo("c-ini", "Início", c.inicio, 'type="date"') + '</div><div>' + campo("c-fim", "Fim (vazio = sem fim)", c.fim, 'type="date"') + '</div></div>' +
-    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som. Pode escolher vários de uma vez.</label><input type="file" id="c-img" accept="image/*,video/mp4,video/*" multiple><div id="c-conv" class="muted"></div>' +
+    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som. Pode escolher vários de uma vez. Embaixo de cada um você pode definir o horário em que ele aparece (vazio = o dia todo).</label><input type="file" id="c-img" accept="image/*,video/mp4,video/*" multiple><div id="c-conv" class="muted"></div>' +
     '<div id="c-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>' +
     '<label>Mostrar em</label><div class="chk"><label><input type="checkbox" id="c-todos"' + (todos ? " checked" : "") + '>Todos os locais (inclusive os novos)</label>' + chk + '</div>' +
     '<div class="acts"><button class="btn" id="c-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="c-del" style="margin-left:auto">Excluir</button>' : "") + '</div>');
+  function hrs(h, tipo, i) {
+    h = h || {};
+    return '<div style="display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:11px" class="muted">' +
+      '<span>das <input type="time" data-' + tipo + '="' + i + '" data-k="de" value="' + (h.de || "") + '" style="width:92px;padding:2px 4px;font-size:12px"></span>' +
+      '<span>às <input type="time" data-' + tipo + '="' + i + '" data-k="ate" value="' + (h.ate || "") + '" style="width:92px;padding:2px 4px;font-size:12px;margin-left:5px"></span></div>';
+  }
   function prev() {
-    var h = atuais.map(function (f, i) { return '<div style="position:relative">' + miniatura(rawUrl("dados/img/" + f), ehVideo(f)) + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button></div>'; }).join("") +
-      novas.map(function (d, i) { return '<div style="position:relative">' + (d.ext === "mp4" ? '<video class="thumb" muted autoplay loop playsinline src="' + d.data + '"></video>' : '<img class="thumb" src="' + d.data + '">') + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button></div>'; }).join("");
+    var h = atuais.map(function (f, i) { return '<div style="position:relative">' + miniatura(rawUrl("dados/img/" + f), ehVideo(f)) + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button>' + hrs(horas[f], "a", i) + '</div>'; }).join("") +
+      novas.map(function (d, i) { return '<div style="position:relative">' + (d.ext === "mp4" ? '<video class="thumb" muted autoplay loop playsinline src="' + d.data + '"></video>' : '<img class="thumb" src="' + d.data + '">') + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button>' + hrs(d.horas, "n", i) + '</div>'; }).join("");
     $("c-prev").innerHTML = h || '<span class="muted">Nenhuma imagem.</span>';
     Array.prototype.forEach.call($("c-prev").querySelectorAll("button"), function (b) {
       b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); };
+    });
+    Array.prototype.forEach.call($("c-prev").querySelectorAll("input[type=time]"), function (x) {
+      x.onchange = function () {
+        var alvo;
+        if (x.dataset.a != null) { var f = atuais[+x.dataset.a]; alvo = horas[f] = horas[f] || {}; }
+        else { var d = novas[+x.dataset.n]; alvo = d.horas = d.horas || {}; }
+        alvo[x.dataset.k] = x.value;
+      };
     });
   }
   prev();
@@ -469,7 +484,7 @@ window.editarCamp = function (id, localPadrao) {
       try { var m = await prepararMidia(fs[i]); novas.push(m); if (m.kb > 1800) toast("Vídeo ficou com " + m.kb + " KB. Vídeos grandes podem não caber na MikroTik; prefira até 1,5 MB.", 7000); } catch (e) { toast(e.message, 6000); }
       $("c-conv").textContent = "";
     }
-    if (atuais.length + novas.length > 5) toast("Atenção: cada local mostra no máximo 5 slides somando todos os anunciantes.", 5000);
+    if (atuais.length + novas.length > 5) toast("Atenção: cada local mostra no máximo 5 slides ao mesmo tempo. Use os horários para revezar mais anúncios ao longo do dia.", 6000);
     prev();
   };
   $("c-ok").onclick = async function () {
@@ -478,15 +493,20 @@ window.editarCamp = function (id, localPadrao) {
     var ini = $("c-ini").value, fim = $("c-fim").value; if (ini && fim && fim < ini) { toast("A data de fim é antes do início."); return; }
     var locs = $("c-todos").checked ? "todos" : Array.prototype.map.call(document.querySelectorAll(".e-loc:checked"), function (x) { return x.value; });
     if (locs !== "todos" && !locs.length) { toast("Escolha pelo menos um local."); return; }
+    function meia(h) { return h && ((h.de && !h.ate) || (!h.de && h.ate)); }
+    if (atuais.some(function (f) { return meia(horas[f]); }) || novas.some(function (d) { return meia(d.horas); })) { toast("Preencha os dois horários (das / às) ou deixe os dois vazios.", 5000); return; }
     this.disabled = true; this.textContent = "Enviando...";
     try {
       var nid = c.id || idNovo(), lista = atuais.slice();
       for (var i = 0; i < novas.length; i++) {
         var arq = nid + "-" + Date.now().toString(36) + i + "." + novas[i].ext;
         await gravar("dados/img/" + arq, novas[i].data.split(",")[1], "painel: mídia " + nome); lista.push(arq);
+        if (novas[i].horas) horas[arq] = novas[i].horas;
       }
       var removidas = arqs(c).filter(function (f) { return lista.indexOf(f) < 0; });
-      var nova = { id: nid, nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivos: lista, criada: c.criada || hoje() };
+      var hz = {}; lista.forEach(function (f) { var h = horas[f]; if (h && h.de && h.ate && h.de !== h.ate) hz[f] = { de: h.de, ate: h.ate }; });
+
+      var nova = { id: nid, nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivos: lista, horas: hz, criada: c.criada || hoje() };
       var k = S.camps.findIndex(function (x) { return x.id === nid; }); if (k >= 0) S.camps[k] = nova; else S.camps.push(nova);
       await salvarTudo("painel: campanha " + nome);
       removidas.forEach(function (f) { apagar("dados/img/" + f).catch(function () { }); });
