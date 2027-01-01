@@ -144,6 +144,7 @@ details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
  <h2>Wi-Fi dos clientes</h2><p class="sub">Quem conecta no Wi-Fi vê um anúncio antes de navegar.</p>
  <details class="ajuda"><summary>Como funciona?</summary><ol><li>O cliente conecta no Wi-Fi e aparece uma tela com anúncios.</li><li>Depois do anúncio, a internet libera pelo tempo que você escolher.</li><li>Em <b>Meus anúncios</b> você coloca imagens em pé (1080×1920) da sua loja. Os anúncios da rede têm prioridade; os seus completam até 10.</li><li>As mudanças chegam no equipamento em até 5 minutos.</li></ol></details>
  <div class="tiles">
+  <div class="tile"><b id="v-wifi">—</b><span>situação do Wi-Fi agora</span></div>
   <div class="tile"><b id="v-con">—</b><span>aparelhos conectados agora</span></div>
   <div class="tile"><b id="v-nav">—</b><span>navegando (já viram o anúncio)</span></div>
   <div class="tile"><b id="v-slides">—</b><span>slides no ar (máx. 10)</span></div>
@@ -238,6 +239,7 @@ async function entrar() {
 }
 function desenhar() {
   var v = D.vivo, ok = v && (D.agora - v.t) < 120000;
+  $("v-wifi").innerHTML = !v ? '<span style="font-size:20px">nunca conectou</span>' : ok ? '<span style="color:var(--ok)">● online</span>' : '<span style="color:var(--bad);font-size:22px">● offline</span>';
   $("v-con").textContent = ok ? v.c : "—"; $("v-nav").textContent = ok ? v.n : "—";
   var n = 0; D.rede.concat(D.meus).forEach(function (c) { if (noAr(c)) n += c.arquivos.length; });
   $("v-slides").textContent = Math.min(n, 10) + (n > 10 ? " (+" + (n - 10) + " fora)" : "");

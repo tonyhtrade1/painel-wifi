@@ -394,13 +394,22 @@ function desenharLocais() {
   box.innerHTML = topo + '<div class="grid">' + S.locais.map(function (L) {
     var u = ultimoContato(L.id), on = u && (Date.now() - u.t.getTime()) < 40 * 60000, v = vivoDe(L.id);
     if (v) on = v.idade < 120;
-    var cor = !u && !v ? "var(--tx2)" : on ? "var(--ok)" : "var(--bad)", st = !u && !v ? "Sem contato" : on ? "Online" : "Offline";
+    var eq = [];
+    if (temWifi(L)) eq.push(["Wi-Fi", !u && !v ? null : on]);
+    if (L.tv) { var vt = vivoDe("tv-" + L.id); eq.push(["TV", vt ? vt.idade < 300 : null]); }
+    var liga = eq.filter(function (e) { return e[1] === true; }).length, desl = eq.filter(function (e) { return e[1] === false; }), nunca = eq.filter(function (e) { return e[1] === null; }).length;
+    var cor, st;
+    if (!eq.length || nunca === eq.length) { cor = "var(--tx2)"; st = "Sem contato"; }
+    else if (liga === eq.length) { cor = "var(--ok)"; st = "Tudo online"; }
+    else if (!liga) { cor = "var(--bad)"; st = "Offline"; }
+    else { cor = "var(--warn)"; st = desl.length ? desl.map(function (e) { return e[0]; }).join(" e ") + " offline" : "Parcial"; }
     var n = slidesHoje(L.id);
     return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + ' <span class="muted" style="font-weight:400">' + (temWifi(L) ? "· Wi-Fi " : "") + (L.tv ? "· TV" : "") + '</span></b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
       '<div class="muted">' + esc(L.endereco || "") + '</div>' +
       '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + efetivo(L).min + ' min</td></tr>' +
       '<tr><td class="muted">Velocidade</td><td class="n">' + (efetivo(L).down ? esc(efetivo(L).down) + " ↓ / " + esc(efetivo(L).up) + " ↑" : "sem limite") + '</td></tr>' +
       '<tr><td class="muted">Responsável</td><td class="n">' + (L.resp ? '<span style="color:var(--ok)">sim</span> · ' + donoDe(L).camps.length + ' anúncio(s) dele' : "não") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 10 ? ' <span style="color:var(--warn)">(só 10 entram)</span>' : "") + '</td></tr>' +
+      (temWifi(L) ? '<tr><td class="muted">Wi-Fi (MikroTik)</td><td class="n">' + wifiStatus(v, u, on) + '</td></tr>' : "") +
       '<tr><td class="muted">Aparelhos no Wi-Fi' + (v && on ? ' <span style="color:var(--ok)">● ao vivo</span>' : "") + '</td><td class="n">' + (v && on ? "<b>" + v.c + "</b> conectados · " + v.n + " navegando" : (on && u && u.con != null ? "<b>" + u.con + "</b> conectados · " + (u.nav || 0) + " navegando" : "—")) + '</td></tr>' +
       (L.tv ? '<tr><td class="muted">TV</td><td class="n">' + tvStatus(L.id) + '</td></tr>' : "") +
       '<tr><td class="muted">Último contato</td><td class="n">' + (v ? (v.idade < 60 ? "agora" : quandoTxt(new Date(Date.now() - v.idade * 1000))) : quandoTxt(u && u.t)) + '</td></tr></table>' +
@@ -862,6 +871,12 @@ async function salvarTV(msg) {
   await gravarTexto("dados/tv.json", JSON.stringify(S.tv, null, 1), msg);
   var ls = tvLocais();
   for (var i = 0; i < ls.length; i++) await gravarTexto("tv/" + ls[i].id + ".json", JSON.stringify(tvPlaylist(ls[i])), msg);
+}
+function wifiStatus(v, u, on) {
+  if (!v && !u) return '<span class="muted">nunca conectou</span>';
+  if (on) return '<span style="color:var(--ok)">● online</span>';
+  var t = v ? new Date(Date.now() - v.idade * 1000) : u.t;
+  return '<span style="color:var(--bad)">● offline</span> · ' + quandoTxt(t);
 }
 function tvStatus(lid) {
   var v = vivoDe("tv-" + lid);
