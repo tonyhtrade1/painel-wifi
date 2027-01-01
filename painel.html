@@ -407,6 +407,7 @@ function desenharLocais() {
       '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button>' + (temWifi(L) ? '<button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button>' : "") + (L.tv ? '<button class="btn sec" onclick="abrir(\'tvs\')">TV</button>' : "") + '</div></div>';
   }).join("") + "</div>";
 }
+function relModo(L) { return L.relogio && L.relogio.modo === "canto" ? "canto" : "tela"; }
 function campo(id, rot, val, extra) { return '<label>' + rot + '</label><input id="' + id + '" value="' + esc(val) + '" ' + (extra || "") + '>'; }
 function modal(html) { $("modal-c").innerHTML = html; $("modal").classList.remove("hide"); }
 function fechar() { $("modal").classList.add("hide"); }
@@ -419,8 +420,13 @@ window.editarLocal = function (id) {
     campo("e-nome", "Nome do local", L.nome, 'placeholder="Ex.: Distribuidora Ice Cold"') + campo("e-end", "Endereço / observação", L.endereco) +
     '<label>Este local tem</label><div class="chk"><label><input type="checkbox" id="e-wifi"' + (temWifi(L) ? " checked" : "") + '>Wi-Fi com anúncio (MikroTik)</label><label><input type="checkbox" id="e-tv"' + (L.tv ? " checked" : "") + '>TV</label></div>' +
     (L.id && L.tv ? '<p class="muted" style="margin-top:6px">Endereço da TV: <b>' + esc(location.origin + "/tv/#" + L.id) + '</b></p>' : "") +
-    '<div id="e-tv-box" class="' + (L.tv ? "" : "hide") + '" style="margin-top:10px"><div class="chk"><label><input type="checkbox" id="e-rel"' + ((L.relogio ? L.relogio.on : true) ? " checked" : "") + '>Mostrar hora, data e clima no canto da TV</label></div>' +
-    campo("e-cidade", "Cidade do clima", (L.relogio && L.relogio.cidade) || "Brasília", 'placeholder="Ex.: Brasília"') + '</div>' +
+    '<div id="e-tv-box" class="' + (L.tv ? "" : "hide") + '" style="margin-top:10px"><div class="chk"><label><input type="checkbox" id="e-rel"' + ((L.relogio ? L.relogio.on : true) ? " checked" : "") + '>Mostrar hora, data e clima na TV</label></div>' +
+    '<div id="e-rel-box" class="' + ((L.relogio ? L.relogio.on : true) ? "" : "hide") + '">' +
+    '<label>Como mostrar</label><select id="e-relmodo"><option value="tela"' + (relModo(L) === "tela" ? " selected" : "") + '>Tela cheia, entre os vídeos</option><option value="canto"' + (relModo(L) === "canto" ? " selected" : "") + '>No cantinho, por cima dos vídeos (o tempo todo)</option></select>' +
+    '<div id="e-rel-tela" class="row' + (relModo(L) === "tela" ? "" : " hide") + '"><div><label>Aparecer a cada</label><select id="e-relcada">' + [1, 2, 3, 4, 5, 10, 15, 20, 30, 60].map(function (m) { return '<option value="' + m + '"' + (((L.relogio && L.relogio.cada) || 3) == m ? " selected" : "") + '>' + (m === 60 ? "1 hora" : m + (m === 1 ? " minuto" : " minutos")) + ' (' + Math.round(60 / m) + 'x por hora)</option>'; }).join("") + '</select></div>' +
+    '<div><label>Ficar na tela por</label><select id="e-reldur">' + [5, 8, 10, 15, 20, 30].map(function (d) { return '<option value="' + d + '"' + (((L.relogio && L.relogio.dur) || 10) == d ? " selected" : "") + '>' + d + ' segundos</option>'; }).join("") + '</select></div></div>' +
+    '<p class="muted" id="e-rel-dica" style="margin-top:6px">' + (relModo(L) === "tela" ? "A hora entra sozinha depois do vídeo que estiver passando, sem cortar nenhum anúncio." : "") + '</p>' +
+    campo("e-cidade", "Cidade do clima", (L.relogio && L.relogio.cidade) || "Brasília", 'placeholder="Ex.: Brasília"') + '</div></div>' +
     '<div class="row"><div>' + campo("e-seg", "Tempo do anúncio (segundos)", L.seg, 'type="number" min="3" max="60"') + '</div><div>' + campo("e-min", "Tempo de internet (minutos)", ef.min, 'type="number" min="1" max="600"') + '</div></div>' +
     '<div class="row"><div>' + campo("e-down", "Velocidade de download por pessoa", ef.down, 'placeholder="Ex.: 5M (vazio = sem limite)"') + '</div><div>' + campo("e-up", "Velocidade de upload por pessoa", ef.up, 'placeholder="Ex.: 2M"') + '</div></div>' +
     campo("e-link", "Botão depois de liberar (link, opcional)", L.link, 'placeholder="https://wa.me/55..."') + campo("e-linktxt", "Texto do botão", L.linktxt, 'placeholder="Pedir no WhatsApp"') +
@@ -433,6 +439,8 @@ window.editarLocal = function (id) {
     '<div class="acts"><button class="btn" id="e-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="e-del" style="margin-left:auto">Excluir local</button>' : "") + '</div>');
   $("e-resp").onchange = function () { $("e-resp-box").classList.toggle("hide", !this.checked); };
   $("e-tv").onchange = function () { $("e-tv-box").classList.toggle("hide", !this.checked); };
+  $("e-rel").onchange = function () { $("e-rel-box").classList.toggle("hide", !this.checked); };
+  $("e-relmodo").onchange = function () { var t = this.value === "tela"; $("e-rel-tela").classList.toggle("hide", !t); $("e-rel-dica").textContent = t ? "A hora entra sozinha depois do vídeo que estiver passando, sem cortar nenhum anúncio." : ""; };
   $("e-ok").onclick = async function () {
     var nome = $("e-nome").value.trim(); if (!nome) { toast("Dê um nome ao local."); return; }
     if (!$("e-wifi").checked && !$("e-tv").checked) { toast("Marque Wi-Fi, TV ou os dois."); return; }
@@ -450,7 +458,7 @@ window.editarLocal = function (id) {
     if (!novo.wifi && !novo.tv) { toast("Marque Wi-Fi, TV ou os dois."); return; }
     if (novo.tv) {
       var cid = $("e-cidade").value.trim() || "Brasília", r0 = L.relogio || {};
-      novo.relogio = { on: $("e-rel").checked, cidade: r0.cidade, lat: r0.lat, lon: r0.lon };
+      novo.relogio = { on: $("e-rel").checked, cidade: r0.cidade, lat: r0.lat, lon: r0.lon, modo: $("e-relmodo").value, cada: parseInt($("e-relcada").value, 10) || 3, dur: parseInt($("e-reldur").value, 10) || 10 };
       if (novo.relogio.on && (cid !== r0.cidade || r0.lat == null)) {
         try {
           var g = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&countryCode=BR&name=" + encodeURIComponent(cid)).then(function (x) { return x.json(); });
@@ -846,7 +854,7 @@ function tvPlaylist(L) {
     if (c.pausada) return;
     (c.itens || []).forEach(function (it) { itens.push({ k: it.k, t: it.t, d: it.d || 10, ini: c.inicio || "", fim: c.fim || "", de: c.de || "", ate: c.ate || "", c: c.id }); });
   });
-  var rl = L.relogio && L.relogio.on && L.relogio.lat != null ? { cidade: L.relogio.cidade, lat: L.relogio.lat, lon: L.relogio.lon } : null;
+  var rl = L.relogio && L.relogio.on && L.relogio.lat != null ? { cidade: L.relogio.cidade, lat: L.relogio.lat, lon: L.relogio.lon, modo: L.relogio.modo || "canto", cada: L.relogio.cada || 3, dur: L.relogio.dur || 10 } : null;
   return { v: Date.now(), nome: L.nome, midia: MIDIAS, aovivo: S.sistema.aovivo || "", chave: S.sistema.chave || "", itens: itens, info: rl };
 }
 async function salvarTV(msg) {
