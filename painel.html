@@ -77,6 +77,15 @@ details.ajuda summary::after{content:"▾";margin-left:auto;transition:transform
 details.ajuda[open] summary::after{transform:rotate(180deg)}
 details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
 .vazio{text-align:center;padding:26px 16px;color:var(--tx2)}
+.lista-nomes{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px;font-size:13px}.lista-nomes span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{display:flex;flex-direction:column;gap:4px;width:96px}
+.mini .nm{font-size:11.5px;color:var(--tx);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+.mrow{display:flex;gap:12px;align-items:center;padding:10px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:8px;background:#fff}
+.mrow .mini{flex:none}.mrow-i{flex:1;min-width:0}
+.mrow .mnome{padding:9px 10px;font-weight:600}
+.mrow .mseg{width:62px;padding:3px 6px;display:inline-block}
+.mx{flex:none;width:34px;height:34px;border-radius:10px;border:1.5px solid #f6caca;background:#fff;color:var(--bad);font-size:20px;line-height:1;cursor:pointer}
 .vazio .ico{font-size:34px;display:block;margin-bottom:6px}
 @media (max-width:760px){
  header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
@@ -844,18 +853,32 @@ function statusTV(c) {
   if (c.fim && h > c.fim) return ["Encerrado", "var(--tx2)"];
   return ["No ar", "var(--ok)"];
 }
-function miniTV(it) { return it.t === "v" ? '<div class="thumb" style="width:96px;height:54px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac)">▶ vídeo</div>' : '<img class="thumb" style="width:96px;height:54px" loading="lazy" src="' + MIDIAS + it.k + '">'; }
+function nomeBonito(f) { return String(f || "").replace(/\.[a-z0-9]{2,4}$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60); }
+function miniMidia(it, base) {
+  var src = it.url || (base + it.k), nm = it.n || it.nome || (it.t === "v" ? "Vídeo" : "Imagem");
+  var m = it.t === "v" ? '<video class="thumb" muted playsinline preload="metadata" src="' + src + (it.url ? "" : "#t=1") + '" style="width:96px;height:54px;object-fit:cover"></video><span class="play">▶</span>' : '<img class="thumb" style="width:96px;height:54px" loading="lazy" src="' + src + '">';
+  return '<div class="mini" title="' + esc(nm) + '"><div style="position:relative;width:96px;height:54px">' + m + '</div><span class="nm">' + esc(nm) + '</span></div>';
+}
+function linhaMidia(it, base, idx, tipo) {
+  var nm = it.n != null ? it.n : (it.nome || "");
+  return '<div class="mrow">' + miniMidia({ t: it.t, k: it.k, url: it.url, n: " " }, base).replace('<span class="nm"> </span>', "") +
+    '<div class="mrow-i"><input class="mnome" data-' + tipo + '="' + idx + '" maxlength="60" value="' + esc(nm) + '" placeholder="' + (it.t === "v" ? "Nome do vídeo (ex.: Promoção de sexta)" : "Nome da imagem") + '">' +
+    '<div class="muted" style="font-size:12px;margin-top:4px">' + (it.t === "v" ? "▶ Vídeo" + (it.blob ? " · " + Math.max(1, Math.round(it.blob.size / 1048576)) + " MB" : "") : '🖼 Imagem · passa por <input type="number" class="mseg" min="3" max="120" data-' + tipo + '="' + idx + '" value="' + (it.d || 10) + '"> seg.') + '</div></div>' +
+    '<button type="button" class="mx" data-' + tipo + '="' + idx + '" aria-label="Remover">×</button></div>';
+}
+function listaNomes(its) { return (its || []).length ? '<div class="lista-nomes">' + its.map(function (it) { return '<span>' + (it.t === "v" ? "▶ " : "🖼 ") + esc(it.n || (it.t === "v" ? "Vídeo sem nome" : "Imagem sem nome")) + '</span>'; }).join("") + '</div>' : ""; }
+function miniTV(it) { return miniMidia(it, MIDIAS); }
 function cardTV(c) {
   var st = statusTV(c), its = c.itens || [];
-  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:210px">' + its.slice(0, 2).map(miniTV).join("") + (its.length > 2 ? '<span class="muted" style="align-self:center">+' + (its.length - 2) + '</span>' : "") + '</div>' +
+  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:310px">' + its.slice(0, 3).map(miniTV).join("") + (its.length > 3 ? '<span class="muted" style="align-self:center">+' + (its.length - 3) + '</span>' : "") + '</div>' +
     '<div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-    '<div class="muted">' + esc(c.cliente || "—") + ' · ' + its.length + (its.length === 1 ? " mídia" : " mídias") + (c.locais === "todos" ? " · todos os locais com TV" : "") + '</div>' +
+    '<div class="muted">' + esc(c.cliente || "—") + ' · ' + its.length + (its.length === 1 ? " mídia" : " mídias") + (c.locais === "todos" ? " · todos os locais com TV" : "") + '</div>' + listaNomes(its) +
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + '</div>' +
     '<div class="acts"><button class="btn sec" onclick="editarTV(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarTV(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button></div></div></div>';
 }
 function cardTVDono(L, c) {
   var st = statusTV(c), its = c.itens || [];
-  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:210px">' + its.slice(0, 2).map(miniTV).join("") + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
+  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:310px">' + its.slice(0, 3).map(miniTV).join("") + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
     '<div class="muted">Do responsável · ' + its.length + (its.length === 1 ? " mídia" : " mídias") + '</div>' +
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + '</div>' +
     '<div class="acts"><button class="btn bad" onclick="removerTVDono(\'' + L.id + '\',\'' + c.id + '\')">Remover</button></div></div></div>';
@@ -915,21 +938,16 @@ window.editarTV = function (id, localPadrao) {
     '<div class="row"><div>' + campo("t-ini", "Início", c.inicio, 'type="date"') + '</div><div>' + campo("t-fim", "Fim (vazio = sem fim)", c.fim, 'type="date"') + '</div></div>' +
     '<div class="row"><div>' + campo("t-de", "Passar das (opcional)", c.de, 'type="time"') + '</div><div>' + campo("t-ate", "até as", c.ate, 'type="time"') + '</div></div>' +
     '<label>Vídeos (MP4, até 250 MB) e imagens. TV na horizontal (1920×1080). Pode escolher vários.</label><input type="file" id="t-arq" accept="video/mp4,image/*" multiple>' +
-    '<div id="t-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>' +
+    '<div id="t-prev" style="margin-top:10px"></div>' +
     '<label>Mostrar nas TVs de</label><div class="chk"><label><input type="checkbox" id="t-todos"' + (todos ? " checked" : "") + '>Todos os locais com TV</label>' + chk + '</div>' +
     '<div id="t-prog" class="muted" style="margin-top:8px"></div>' +
     '<div class="acts"><button class="btn" id="t-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="t-del" style="margin-left:auto">Excluir</button>' : "") + '</div>');
   function prev() {
-    var h = atuais.map(function (it, i) {
-      return '<div style="position:relative;display:flex;flex-direction:column;gap:3px">' + miniTV(it) + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button>' +
-        (it.t === "i" ? '<span class="muted" style="font-size:11px">seg. <input type="number" min="3" max="120" data-da="' + i + '" value="' + (it.d || 10) + '" style="width:54px;padding:2px 4px;font-size:12px"></span>' : "") + '</div>';
-    }).join("") + novas.map(function (n, i) {
-      return '<div style="position:relative;display:flex;flex-direction:column;gap:3px"><div class="thumb" style="width:96px;height:54px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:2px">' + (n.t === "v" ? "▶ " : "🖼 ") + esc(n.nome.slice(0, 18)) + '</div><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button>' +
-        (n.t === "i" ? '<span class="muted" style="font-size:11px">seg. <input type="number" min="3" max="120" data-dn="' + i + '" value="' + n.d + '" style="width:54px;padding:2px 4px;font-size:12px"></span>' : '<span class="muted" style="font-size:11px">' + Math.round(n.blob.size / 1048576) + ' MB</span>') + '</div>';
-    }).join("");
-    $("t-prev").innerHTML = h || '<span class="muted">Nenhuma mídia.</span>';
-    Array.prototype.forEach.call($("t-prev").querySelectorAll("button"), function (b) { b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); }; });
-    Array.prototype.forEach.call($("t-prev").querySelectorAll("input"), function (x) { x.onchange = function () { var v = Math.max(3, Math.min(120, parseInt(x.value, 10) || 10)); if (x.dataset.da != null) atuais[+x.dataset.da].d = v; else novas[+x.dataset.dn].d = v; }; });
+    var h = atuais.map(function (it, i) { return linhaMidia(it, MIDIAS, i, "a"); }).join("") + novas.map(function (n, i) { return linhaMidia(n, MIDIAS, i, "n"); }).join("");
+    $("t-prev").innerHTML = h ? '<p class="muted" style="margin:4px 0 8px">Dê um nome para cada vídeo ou imagem. Assim você sabe o que está passando.</p>' + h : '<span class="muted">Nenhuma mídia.</span>';
+    Array.prototype.forEach.call($("t-prev").querySelectorAll(".mx"), function (b) { b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); }; });
+    Array.prototype.forEach.call($("t-prev").querySelectorAll(".mnome"), function (x) { x.oninput = function () { if (x.dataset.a != null) atuais[+x.dataset.a].n = x.value.trim(); else novas[+x.dataset.n].nome = x.value.trim(); }; });
+    Array.prototype.forEach.call($("t-prev").querySelectorAll(".mseg"), function (x) { x.onchange = function () { var v = Math.max(3, Math.min(120, parseInt(x.value, 10) || 10)); if (x.dataset.a != null) atuais[+x.dataset.a].d = v; else novas[+x.dataset.n].d = v; }; });
   }
   prev();
   $("t-arq").onchange = async function () {
@@ -939,9 +957,9 @@ window.editarTV = function (id, localPadrao) {
       if (/^video\//.test(f.type)) {
         if (!/mp4$/i.test(f.type) && !/\.mp4$/i.test(f.name)) { toast(f.name + ": use vídeo MP4.", 6000); continue; }
         if (f.size > 250 * 1048576) { toast(f.name + ": passa de 250 MB.", 6000); continue; }
-        novas.push({ t: "v", nome: f.name, blob: f, tipo: "video/mp4" });
+        novas.push({ t: "v", nome: nomeBonito(f.name), blob: f, tipo: "video/mp4", url: URL.createObjectURL(f) });
       } else {
-        try { $("t-prog").textContent = "Preparando " + f.name + "..."; novas.push({ t: "i", nome: f.name, blob: await prepImagemTV(f), tipo: "image/jpeg", d: 10 }); } catch (e) { toast(e.message, 6000); }
+        try { $("t-prog").textContent = "Preparando " + f.name + "..."; var bi = await prepImagemTV(f); novas.push({ t: "i", nome: nomeBonito(f.name), blob: bi, tipo: "image/jpeg", d: 10, url: URL.createObjectURL(bi) }); } catch (e) { toast(e.message, 6000); }
         $("t-prog").textContent = "";
       }
     }
