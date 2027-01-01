@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.cinemidia.app",
+    "sha256_cert_fingerprints": ["53:1F:99:75:AE:EC:3E:D7:63:77:F5:44:DC:3B:55:76:D6:2E:C6:7A:9B:F5:3E:24:54:7F:4B:D5:D3:DD:E7:2D"]
+  }
+}]
