@@ -419,6 +419,8 @@ window.editarLocal = function (id) {
     campo("e-nome", "Nome do local", L.nome, 'placeholder="Ex.: Distribuidora Ice Cold"') + campo("e-end", "Endereço / observação", L.endereco) +
     '<label>Este local tem</label><div class="chk"><label><input type="checkbox" id="e-wifi"' + (temWifi(L) ? " checked" : "") + '>Wi-Fi com anúncio (MikroTik)</label><label><input type="checkbox" id="e-tv"' + (L.tv ? " checked" : "") + '>TV</label></div>' +
     (L.id && L.tv ? '<p class="muted" style="margin-top:6px">Endereço da TV: <b>' + esc(location.origin + "/tv/#" + L.id) + '</b></p>' : "") +
+    '<div id="e-tv-box" class="' + (L.tv ? "" : "hide") + '" style="margin-top:10px"><div class="chk"><label><input type="checkbox" id="e-rel"' + ((L.relogio ? L.relogio.on : true) ? " checked" : "") + '>Mostrar hora, data e clima no canto da TV</label></div>' +
+    campo("e-cidade", "Cidade do clima", (L.relogio && L.relogio.cidade) || "Brasília", 'placeholder="Ex.: Brasília"') + '</div>' +
     '<div class="row"><div>' + campo("e-seg", "Tempo do anúncio (segundos)", L.seg, 'type="number" min="3" max="60"') + '</div><div>' + campo("e-min", "Tempo de internet (minutos)", ef.min, 'type="number" min="1" max="600"') + '</div></div>' +
     '<div class="row"><div>' + campo("e-down", "Velocidade de download por pessoa", ef.down, 'placeholder="Ex.: 5M (vazio = sem limite)"') + '</div><div>' + campo("e-up", "Velocidade de upload por pessoa", ef.up, 'placeholder="Ex.: 2M"') + '</div></div>' +
     campo("e-link", "Botão depois de liberar (link, opcional)", L.link, 'placeholder="https://wa.me/55..."') + campo("e-linktxt", "Texto do botão", L.linktxt, 'placeholder="Pedir no WhatsApp"') +
@@ -430,6 +432,7 @@ window.editarLocal = function (id) {
     '</div>' +
     '<div class="acts"><button class="btn" id="e-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="e-del" style="margin-left:auto">Excluir local</button>' : "") + '</div>');
   $("e-resp").onchange = function () { $("e-resp-box").classList.toggle("hide", !this.checked); };
+  $("e-tv").onchange = function () { $("e-tv-box").classList.toggle("hide", !this.checked); };
   $("e-ok").onclick = async function () {
     var nome = $("e-nome").value.trim(); if (!nome) { toast("Dê um nome ao local."); return; }
     if (!$("e-wifi").checked && !$("e-tv").checked) { toast("Marque Wi-Fi, TV ou os dois."); return; }
@@ -445,6 +448,17 @@ window.editarLocal = function (id) {
       seg: Math.max(3, Math.min(60, parseInt($("e-seg").value, 10) || 12)), min: Math.max(1, Math.min(600, parseInt($("e-min").value, 10) || 7)),
       down: down, up: up, link: link, linktxt: $("e-linktxt").value.trim(), resp: resp, wifi: $("e-wifi").checked, tv: $("e-tv").checked };
     if (!novo.wifi && !novo.tv) { toast("Marque Wi-Fi, TV ou os dois."); return; }
+    if (novo.tv) {
+      var cid = $("e-cidade").value.trim() || "Brasília", r0 = L.relogio || {};
+      novo.relogio = { on: $("e-rel").checked, cidade: r0.cidade, lat: r0.lat, lon: r0.lon };
+      if (novo.relogio.on && (cid !== r0.cidade || r0.lat == null)) {
+        try {
+          var g = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&countryCode=BR&name=" + encodeURIComponent(cid)).then(function (x) { return x.json(); });
+          if (!g.results || !g.results.length) { toast("Não encontrei a cidade \"" + cid + "\". Confira o nome."); return; }
+          novo.relogio.cidade = g.results[0].name; novo.relogio.lat = Math.round(g.results[0].latitude * 100) / 100; novo.relogio.lon = Math.round(g.results[0].longitude * 100) / 100;
+        } catch (e) { toast("Não consegui buscar a cidade agora. Tente de novo."); return; }
+      } else if (!novo.relogio.cidade) novo.relogio.cidade = cid;
+    } else if (L.relogio) novo.relogio = L.relogio;
     var i = S.locais.findIndex(function (x) { return x.id === novo.id; }); if (i >= 0) S.locais[i] = novo; else S.locais.push(novo);
     this.disabled = true;
     try {
@@ -832,7 +846,8 @@ function tvPlaylist(L) {
     if (c.pausada) return;
     (c.itens || []).forEach(function (it) { itens.push({ k: it.k, t: it.t, d: it.d || 10, ini: c.inicio || "", fim: c.fim || "", de: c.de || "", ate: c.ate || "", c: c.id }); });
   });
-  return { v: Date.now(), nome: L.nome, midia: MIDIAS, aovivo: S.sistema.aovivo || "", chave: S.sistema.chave || "", itens: itens };
+  var rl = L.relogio && L.relogio.on && L.relogio.lat != null ? { cidade: L.relogio.cidade, lat: L.relogio.lat, lon: L.relogio.lon } : null;
+  return { v: Date.now(), nome: L.nome, midia: MIDIAS, aovivo: S.sistema.aovivo || "", chave: S.sistema.chave || "", itens: itens, info: rl };
 }
 async function salvarTV(msg) {
   if (!S.tv) return;
