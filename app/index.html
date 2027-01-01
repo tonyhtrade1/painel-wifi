@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<title>Cinemídia · Entrar</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/img/tv.svg"><link rel="alternate icon" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cinemídia">
+<style>
+:root{--bg:#f4f6f9;--s1:#fff;--s2:#f1f3f7;--line:#e3e7ee;--tx:#0b1d2e;--tx2:#5d6b7c;--ac:#f26b2a;--grad:linear-gradient(135deg,#fba43a 0%,#f26b2a 55%,#d2343f 100%);--bad:#dc2626;--ok:#16a34a;--sh:0 1px 2px rgba(11,29,46,.05),0 10px 30px rgba(11,29,46,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+.topo{position:fixed;inset:0 0 auto 0;height:300px;background:var(--grad);border-radius:0 0 40% 40%/0 0 60px 60px;z-index:-1;opacity:.95}
+.wrap{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 40px}
+.card{background:var(--s1);border-radius:24px;box-shadow:var(--sh);padding:26px 22px 22px}
+.logo{display:block;width:210px;max-width:70%;margin:6px auto 18px}
+h1{font-size:22px;text-align:center;line-height:1.25}
+.sub{color:var(--tx2);text-align:center;font-size:15px;margin:6px 0 20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--s2);border-radius:14px;padding:4px;margin-bottom:18px}
+.seg button{border:0;background:none;padding:11px 6px;border-radius:11px;font:600 15px system-ui,sans-serif;color:var(--tx2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.seg button.on{background:#fff;color:var(--tx);box-shadow:0 1px 4px rgba(11,29,46,.12)}
+.seg svg{width:18px;height:18px}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.dica{font-weight:400;color:var(--tx2);font-size:13px}
+.campo{position:relative}
+input{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;font:inherit;color:var(--tx)}
+input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(242,107,42,.14)}
+.olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;padding:8px;cursor:pointer;color:var(--tx2)}
+.olho svg{width:20px;height:20px}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:15px;margin-top:20px;font:700 16px system-ui,sans-serif;color:#fff;background:var(--grad);cursor:pointer;box-shadow:0 6px 16px rgba(242,107,42,.3)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:var(--s2);color:var(--tx);box-shadow:none}
+.erro{color:var(--bad);font-size:14px;margin-top:12px;min-height:1em;text-align:center}
+.link{display:block;text-align:center;margin-top:14px;color:var(--ac);font-weight:600;font-size:14px;background:none;border:0;cursor:pointer;width:100%;text-decoration:none}
+.ajuda{margin-top:18px;background:#fff7f1;border:1px solid #ffe1cc;border-radius:14px;padding:12px 14px;font-size:14px;color:#6b3a1a}
+.ajuda b{color:#9a3d0c}
+.hide{display:none!important}
+.cont{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;cursor:pointer;background:#fff;text-decoration:none;color:var(--tx)}
+.cont:hover{border-color:var(--ac)}
+.cont .ic{width:42px;height:42px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.cont .ic svg{width:22px;height:22px}
+.cont small{display:block;color:var(--tx2)}
+.inst{margin-top:16px;display:flex;align-items:center;gap:12px;background:var(--s1);border-radius:18px;box-shadow:var(--sh);padding:14px 16px}
+.inst img{width:44px;height:44px;border-radius:12px}
+.inst div{flex:1;font-size:14px}.inst b{display:block;font-size:15px}
+.inst button{border:0;background:var(--tx);color:#fff;border-radius:11px;padding:10px 14px;font:700 14px system-ui,sans-serif;cursor:pointer}
+.rod{text-align:center;color:var(--tx2);font-size:13px;margin-top:22px}
+.rod a{color:var(--tx2)}
+.spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:g .8s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="topo"></div>
+<div class="wrap">
+ <div class="card">
+  <img class="logo" src="/img/logo.svg" alt="Cinemídia">
+  <h1 id="tit">Bem-vindo!</h1>
+  <p class="sub" id="subt">Cuide das TVs e do Wi-Fi do seu estabelecimento pelo celular.</p>
+
+  <div id="continuar" class="hide"></div>
+
+  <div id="forms">
+  <div class="seg" role="tablist">
+   <button id="t-parc" class="on" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Sou parceiro</button>
+   <button id="t-adm" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Administrador</button>
+  </div>
+
+  <form id="f-parc" autocomplete="on">
+   <label for="p-cod">Código do local <span class="dica">· está na mensagem que você recebeu</span></label>
+   <input id="p-cod" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ex.: padaria-central">
+   <label for="p-senha">Senha</label>
+   <div class="campo"><input id="p-senha" name="password" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" class="olho" data-al="p-senha" aria-label="Mostrar senha"></button></div>
+   <button class="btn" type="submit" id="p-ok">Entrar</button>
+   <p class="erro" id="p-erro"></p>
+   <div class="ajuda"><b>O que dá para fazer?</b> Enviar vídeos e fotos para a TV do seu estabelecimento, ver se a TV está ligada e acompanhar o Wi-Fi dos clientes.</div>
+   <a class="link" id="wa" target="_blank" rel="noopener" href="https://wa.me/5561998507576?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20acesso%20ao%20app%20Cinem%C3%ADdia.">Esqueci minha senha / não tenho acesso</a>
+  </form>
+
+  <form id="f-adm" class="hide" autocomplete="on">
+   <div id="adm-senha">
+    <label for="a-user">Usuário</label>
+    <input id="a-user" name="username" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="a-senha">Senha</label>
+    <div class="campo"><input id="a-senha" name="password" type="password" autocomplete="current-password"><button type="button" class="olho" data-al="a-senha" aria-label="Mostrar senha"></button></div>
+   </div>
+   <div id="adm-chave" class="hide">
+    <label for="a-token">Chave de acesso <span class="dica">· só no primeiro acesso</span></label>
+    <div class="campo"><input id="a-token" type="password" autocomplete="off"><button type="button" class="olho" data-al="a-token" aria-label="Mostrar chave"></button></div>
+    <div class="ajuda" style="margin-top:12px">Depois de entrar, vá em <b>Ajustes → Acesso pelo app</b> e crie seu usuário e senha. Aí você não precisa mais da chave.</div>
+   </div>
+   <button class="btn" type="submit" id="a-ok">Entrar</button>
+   <p class="erro" id="a-erro"></p>
+   <button type="button" class="link" id="a-modo">Primeiro acesso? Entrar com a chave de acesso</button>
+  </form>
+  </div>
+ </div>
+
+ <div class="inst hide" id="inst">
+  <img src="/img/icone-192.png" alt="">
+  <div><b>Instale o app</b><span id="inst-txt">Fica na tela inicial do celular, como um aplicativo.</span></div>
+  <button id="inst-ok">Instalar</button>
+ </div>
+
+ <p class="rod">Cinemídia · <a href="/">cinemidia.com</a></p>
+</div>
+
+<script>
+"use strict";
+var API = "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec";
+var REPO = "tonyhtrade1/anuncios-wifi";
+var $ = function (id) { return document.getElementById(id); };
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+var OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+Array.prototype.forEach.call(document.querySelectorAll(".olho"), function (b) { b.innerHTML = OLHO; b.onclick = function () { var i = $(b.dataset.al); i.type = i.type === "password" ? "text" : "password"; }; });
+
+function aba(qual) {
+  $("t-parc").classList.toggle("on", qual === "parc"); $("t-adm").classList.toggle("on", qual === "adm");
+  $("f-parc").classList.toggle("hide", qual !== "parc"); $("f-adm").classList.toggle("hide", qual !== "adm");
+  $("subt").textContent = qual === "adm" ? "Área restrita da Cinemídia: locais, anunciantes, TVs e relatórios." : "Cuide das TVs e do Wi-Fi do seu estabelecimento pelo celular.";
+}
+$("t-parc").onclick = function () { aba("parc"); };
+$("t-adm").onclick = function () { aba("adm"); };
+var modoChave = false;
+$("a-modo").onclick = function () {
+  modoChave = !modoChave;
+  $("adm-senha").classList.toggle("hide", modoChave); $("adm-chave").classList.toggle("hide", !modoChave);
+  this.textContent = modoChave ? "Voltar para usuário e senha" : "Primeiro acesso? Entrar com a chave de acesso";
+  $("a-erro").textContent = "";
+};
+function carregando(b, sim) { b.disabled = sim; b.innerHTML = sim ? '<span class="spin"></span> Entrando...' : "Entrar"; }
+async function porteiro(q) {
+  var r = await fetch(API, { method: "POST", body: JSON.stringify(q) });
+  var j = await r.json(); if (j.erro) throw new Error(j.erro); return j;
+}
+
+$("f-parc").onsubmit = async function (e) {
+  e.preventDefault();
+  var l = $("p-cod").value.trim().toLowerCase(), s = $("p-senha").value;
+  if (!l || !s) { $("p-erro").textContent = "Preencha o código do local e a senha."; return; }
+  $("p-erro").textContent = ""; carregando($("p-ok"), true);
+  try {
+    var j = await porteiro({ acao: "entrar", l: l, s: s });
+    ls("wl", l); ls("ws", s); ls("wn", (j.local && j.local.nome) || l);
+    location.href = "/local.html";
+  } catch (err) { $("p-erro").textContent = err.message; carregando($("p-ok"), false); }
+};
+
+async function validarToken(token) {
+  var r = await fetch("https://api.github.com/repos/" + REPO, { headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error(r.status === 401 ? "Chave de acesso inválida." : "Não consegui verificar a chave (erro " + r.status + ").");
+  var j = await r.json(); if (j.permissions && !j.permissions.push) throw new Error("Esta chave não tem permissão de escrita.");
+}
+$("f-adm").onsubmit = async function (e) {
+  e.preventDefault(); $("a-erro").textContent = "";
+  var b = $("a-ok");
+  try {
+    if (modoChave) {
+      var t = $("a-token").value.trim(); if (!t) { $("a-erro").textContent = "Cole a chave de acesso."; return; }
+      carregando(b, true); await validarToken(t); ls("pw_repo", REPO); ls("pw_token", t);
+    } else {
+      var u = $("a-user").value.trim(), s = $("a-senha").value;
+      if (!u || !s) { $("a-erro").textContent = "Preencha usuário e senha."; return; }
+      carregando(b, true);
+      var j = await porteiro({ acao: "adminEntrar", u: u, s: s });
+      ls("pw_repo", j.repo || REPO); ls("pw_token", j.token); ls("pw_user", u.toLowerCase());
+    }
+    location.href = "/painel.html";
+  } catch (err) { $("a-erro").textContent = err.message; carregando(b, false); }
+};
+
+// ---- sessões já abertas ----
+(function () {
+  var q = new URLSearchParams(location.search), h = location.hash.slice(1);
+  if (q.get("sair") === "parceiro") { ls("wl", null); ls("ws", null); ls("wn", null); }
+  if (q.get("sair") === "admin") { ls("pw_token", null); ls("pw_user", null); }
+  if (q.get("erro")) { aba(q.get("erro") === "admin" ? "adm" : "parc"); $(q.get("erro") === "admin" ? "a-erro" : "p-erro").textContent = "Sua sessão expirou. Entre de novo."; }
+  if (/^admin/.test(h)) aba("adm");
+  var m = h.match(/^parceiro=(.+)$/); if (m) { aba("parc"); $("p-cod").value = decodeURIComponent(m[1]); }
+  if (q.get("sair") || q.get("erro")) { history.replaceState(null, "", location.pathname + location.hash); return; }
+  var temP = ls("wl") && ls("ws"), temA = ls("pw_token");
+  if (!temP && !temA) return;
+  var ic1 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>';
+  var ic2 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
+  var html = '<p style="font-weight:600;margin-bottom:4px">Continuar de onde parou</p>';
+  if (temA) html += '<a class="cont" href="/painel.html"><span class="ic">' + ic2 + '</span><span><b>Painel do administrador</b><small>Locais, anunciantes, TVs e relatórios</small></span></a>';
+  if (temP) html += '<a class="cont" href="/local.html"><span class="ic">' + ic1 + '</span><span><b>' + (ls("wn") || ls("wl")).replace(/[<>&]/g, "") + '</b><small>Área do parceiro</small></span></a>';
+  html += '<button class="link" id="outra">Entrar com outra conta</button>';
+  $("continuar").innerHTML = html; $("continuar").classList.remove("hide"); $("forms").classList.add("hide");
+  $("tit").textContent = "Olá de novo!";
+  $("outra").onclick = function () { $("continuar").classList.add("hide"); $("forms").classList.remove("hide"); $("tit").textContent = "Bem-vindo!"; };
+})();
+
+// ---- instalar ----
+var pedido = null, standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedido = e; if (!standalone) $("inst").classList.remove("hide"); });
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  $("inst").classList.remove("hide"); $("inst-ok").classList.add("hide");
+  $("inst-txt").innerHTML = 'No Safari, toque em <b style="display:inline">Compartilhar</b> e depois em <b style="display:inline">Adicionar à Tela de Início</b>.';
+}
+$("inst-ok").onclick = async function () { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; $("inst").classList.add("hide"); };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () { });
+</script>
+</body>
+</html>
