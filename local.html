@@ -70,6 +70,8 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
  <div class="acts"><button class="btn" id="l-ok">Entrar</button></div>
 </section>
 <section id="p-app" class="hide">
+<div id="area-wifi">
+ <h2 style="margin-bottom:10px">📶 Wi-Fi</h2>
  <div class="tiles">
   <div class="tile"><b id="v-con">—</b><span>aparelhos conectados agora</span></div>
   <div class="tile"><b id="v-nav">—</b><span>navegando (já viram o anúncio)</span></div>
@@ -94,6 +96,23 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
   <p class="muted" style="margin-bottom:10px">Eles têm prioridade: os seus completam as vagas até 10 slides.</p>
   <div id="rede"></div>
  </div>
+</div>
+<div id="area-tv" class="hide" style="margin-top:26px">
+ <h2 style="margin-bottom:10px">📺 TV</h2>
+ <div class="tiles">
+  <div class="tile"><b id="v-tv">—</b><span>situação da TV</span></div>
+  <div class="tile"><b id="v-tvn">—</b><span>mídias na programação</span></div>
+ </div>
+ <div class="card">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Meus vídeos e imagens na TV</h2><button class="btn" id="novo-tv" style="margin-left:auto">+ Adicionar na TV</button></div>
+  <p class="muted" style="margin-top:4px">A TV confere a cada 2 minutos, baixa o que é novo e apaga o que foi removido.</p>
+  <div id="meus-tv" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <h2>Da rede na TV <span class="lock">🔒 fixos, não podem ser alterados aqui</span></h2>
+  <div id="rede-tv" style="margin-top:10px"></div>
+ </div>
+</div>
 </section>
 </main>
 <div id="modal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;overflow:auto;padding:30px 14px">
@@ -129,6 +148,7 @@ async function entrar() {
   $("p-login").classList.add("hide"); $("p-app").classList.remove("hide"); $("sair").classList.remove("hide");
   $("t-nome").textContent = D.local.nome;
   $("c-min").value = D.local.min; $("c-down").value = D.local.down || ""; $("c-up").value = D.local.up || "";
+  $("area-wifi").classList.toggle("hide", D.local.wifi === false); $("area-tv").classList.toggle("hide", !D.tv);
   desenhar(); $("sync").textContent = "";
   if (!timer) timer = setInterval(vivo, 15000);
 }
@@ -145,9 +165,90 @@ function desenhar() {
   }
   $("meus").innerHTML = D.meus.length ? D.meus.map(card).join("") : '<p class="muted">Você ainda não tem anúncios. Clique em <b>+ Adicionar anúncio</b>.</p>';
   $("rede").innerHTML = D.rede.length ? D.rede.map(card).join("") : '<p class="muted">Nenhum anúncio da rede neste local.</p>';
+  if (D.tv) desenharTV();
+}
+function desenharTV() {
+  var v = D.vivoTV, idade = v ? (D.agora - v.t) / 1000 : null;
+  $("v-tv").innerHTML = !v ? '<span style="font-size:20px">nunca conectou</span>' : idade < 300 ? '<span style="color:var(--ok)">● online</span>' : '<span style="color:var(--bad);font-size:22px">● offline</span>';
+  var n = 0; D.redeTV.concat(D.meusTV).forEach(function (c) { n += (c.itens || []).length; }); $("v-tvn").textContent = n;
+  function mini(it) { return it.t === "v" ? '<div class="thumb" style="width:96px;height:54px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac)">▶ vídeo</div>' : '<img class="thumb" style="width:96px;height:54px" loading="lazy" src="' + D.midias + it.k + '">'; }
+  function card(c) {
+    return '<div class="card camp" style="margin-bottom:10px;background:var(--bg)"><div class="midias">' + (c.itens || []).slice(0, 3).map(mini).join("") + '</div><div class="info"><b>' + esc(c.nome) + '</b>' + (c.trancado ? ' <span class="lock">🔒</span>' : "") +
+      '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + (noAr(c) ? "" : " · fora do período") + '</div>' +
+      (c.trancado ? "" : '<div class="acts"><button class="btn bad" onclick="removerTV(\'' + c.id + '\')">Remover</button></div>') + '</div></div>';
+  }
+  $("meus-tv").innerHTML = D.meusTV.length ? D.meusTV.map(card).join("") : '<p class="muted">Você ainda não colocou nada na TV.</p>';
+  $("rede-tv").innerHTML = D.redeTV.length ? D.redeTV.map(card).join("") : '<p class="muted">Nada da rede nesta TV.</p>';
+}
+function enviarTV(chave, blob, tipo, prog) {
+  return new Promise(function (ok, erro) {
+    var x = new XMLHttpRequest(); x.open("PUT", D.midias + chave);
+    x.setRequestHeader("X-Local", ID.l); x.setRequestHeader("X-Senha", ID.s); x.setRequestHeader("Content-Type", tipo);
+    x.upload.onprogress = function (e) { if (e.lengthComputable && prog) prog(e.loaded / e.total); };
+    x.onload = function () { if (x.status === 200) ok(); else erro(new Error("Envio falhou (" + x.status + "): " + x.responseText)); };
+    x.onerror = function () { erro(new Error("Falha de conexão ao enviar.")); };
+    x.send(blob);
+  });
+}
+function apagarTV(chave) { return fetch(D.midias + chave, { method: "DELETE", headers: { "X-Local": ID.l, "X-Senha": ID.s } }).catch(function () { }); }
+function imgTV(file) {
+  return new Promise(function (ok, erro) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () { var W = 1920, H = 1080, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, W, H); var r = Math.min(W / img.width, H / img.height), w = img.width * r, h = img.height * r; x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(url); cv.toBlob(function (b) { ok(b); }, "image/jpeg", 0.88); };
+    img.onerror = function () { erro(new Error("Imagem inválida: " + file.name)); };
+    img.src = url;
+  });
+}
+window.removerTV = async function (id) {
+  var c = D.meusTV.find(function (x) { return x.id === id; });
+  if (!confirm('Remover "' + c.nome + '" da TV?')) return;
+  $("sync").textContent = "Removendo...";
+  try { var r = await chamar({ acao: "tvRemover", id: id }); (r.apagar || []).forEach(apagarTV); toast("Removido da TV."); await entrar(); } catch (e) { toast("Erro: " + e.message, 6000); $("sync").textContent = ""; }
+};
+function novoTV() {
+  var novas = [];
+  modal('<h2>Adicionar na TV</h2>' +
+    '<label>Nome</label><input id="tv-nome" placeholder="Ex.: Promoção de sexta">' +
+    '<div class="row"><div><label>Início</label><input id="tv-ini" type="date" value="' + hoje() + '"></div><div><label>Fim (vazio = sem fim)</label><input id="tv-fim" type="date"></div></div>' +
+    '<div class="row"><div><label>Passar das (opcional)</label><input id="tv-de" type="time"></div><div><label>até as</label><input id="tv-ate" type="time"></div></div>' +
+    '<label>Vídeos (MP4, até 250 MB) e imagens. A TV é horizontal (1920×1080).</label><input type="file" id="tv-arq" accept="video/mp4,image/*" multiple>' +
+    '<div id="tv-prev" class="midias" style="margin-top:8px"></div><div id="tv-prog" class="muted" style="margin-top:8px"></div>' +
+    '<div class="acts"><button class="btn" id="tv-ok">Publicar na TV</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>');
+  function prev() {
+    $("tv-prev").innerHTML = novas.map(function (n, i) { return '<div style="position:relative;display:flex;flex-direction:column;gap:3px"><div class="thumb" style="width:96px;height:54px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:2px">' + (n.t === "v" ? "▶ " : "🖼 ") + esc(n.nome.slice(0, 18)) + '</div><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button>' + (n.t === "i" ? '<span class="muted" style="font-size:11px">seg. <input type="number" min="3" max="120" data-d="' + i + '" value="' + n.d + '" style="width:54px;padding:2px 4px;font-size:12px"></span>' : '<span class="muted" style="font-size:11px">' + Math.round(n.blob.size / 1048576) + ' MB</span>') + '</div>'; }).join("");
+    Array.prototype.forEach.call($("tv-prev").querySelectorAll("button"), function (b) { b.onclick = function () { novas.splice(+b.dataset.n, 1); prev(); }; });
+    Array.prototype.forEach.call($("tv-prev").querySelectorAll("input"), function (x) { x.onchange = function () { novas[+x.dataset.d].d = Math.max(3, Math.min(120, parseInt(x.value, 10) || 10)); }; });
+  }
+  $("tv-arq").onchange = async function () {
+    var fs = Array.prototype.slice.call(this.files); this.value = "";
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      if (/^video\//.test(f.type)) { if (!/mp4/i.test(f.type) && !/\.mp4$/i.test(f.name)) { toast(f.name + ": use vídeo MP4.", 6000); continue; } if (f.size > 250 * 1048576) { toast(f.name + ": passa de 250 MB.", 6000); continue; } novas.push({ t: "v", nome: f.name, blob: f, tipo: "video/mp4" }); }
+      else { try { novas.push({ t: "i", nome: f.name, blob: await imgTV(f), tipo: "image/jpeg", d: 10 }); } catch (e) { toast(e.message, 6000); } }
+    }
+    prev();
+  };
+  $("tv-ok").onclick = async function () {
+    var nome = $("tv-nome").value.trim(); if (!nome) { toast("Dê um nome."); return; }
+    if (!novas.length) { toast("Escolha pelo menos um vídeo ou imagem."); return; }
+    var ini = $("tv-ini").value, fim = $("tv-fim").value; if (ini && fim && fim < ini) { toast("A data de fim é antes do início."); return; }
+    var de = $("tv-de").value, ate = $("tv-ate").value; if (!!de !== !!ate) { toast("Preencha os dois horários ou deixe os dois vazios."); return; }
+    var b = this; b.disabled = true; b.textContent = "Enviando...";
+    var enviados = [];
+    try {
+      for (var i = 0; i < novas.length; i++) {
+        var n = novas[i], chave = "l/" + ID.l + "/" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + (n.t === "v" ? ".mp4" : ".jpg");
+        await enviarTV(chave, n.blob, n.tipo, function (p) { $("tv-prog").textContent = "Enviando " + (i + 1) + " de " + novas.length + ": " + Math.round(p * 100) + "%"; });
+        enviados.push({ k: chave, t: n.t, d: n.d || 10 });
+      }
+      $("tv-prog").textContent = "Publicando...";
+      await chamar({ acao: "tvAdicionar", nome: nome, inicio: ini, fim: fim, de: de, ate: ate, itens: enviados });
+      fechar(); toast("Publicado. A TV atualiza em até 2 minutos.", 5000); await entrar();
+    } catch (e) { enviados.forEach(function (it) { apagarTV(it.k); }); toast("Erro: " + e.message, 7000); b.disabled = false; b.textContent = "Publicar na TV"; }
+  };
 }
 async function vivo() {
-  try { var j = await (await fetch(API + "?t=" + Date.now(), { cache: "no-store" })).json(); D.vivo = j.locais[D.local.id] || null; D.agora = j.agora; desenhar(); } catch (e) { }
+  try { var j = await (await fetch(API + "?t=" + Date.now(), { cache: "no-store" })).json(); D.vivo = j.locais[D.local.id] || null; D.vivoTV = j.locais["tv-" + D.local.id] || null; D.agora = j.agora; desenhar(); } catch (e) { }
 }
 window.remover = async function (id) {
   var c = D.meus.find(function (x) { return x.id === id; });
@@ -246,6 +347,7 @@ function novoAnuncio() {
   };
 }
 $("novo").onclick = novoAnuncio;
+$("novo-tv").onclick = novoTV;
 $("c-ok").onclick = async function () {
   var b = this; b.disabled = true;
   try { await chamar({ acao: "config", min: $("c-min").value, down: $("c-down").value, up: $("c-up").value }); toast("Salvo. Chega no equipamento em até uns 5 minutos.", 5000); }

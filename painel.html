@@ -746,7 +746,8 @@ async function carregarTV() { var t = await lerArquivo("dados/tv.json"); S.tv = 
 function tvDoLocal(lid) { return (S.tv || []).filter(function (c) { return c.locais === "todos" || (c.locais || []).indexOf(lid) >= 0; }); }
 function tvPlaylist(L) {
   var itens = [];
-  tvDoLocal(L.id).forEach(function (c) {
+  var dn = donoDe(L);
+  tvDoLocal(L.id).concat(dn && dn.tv ? dn.tv : []).forEach(function (c) {
     if (c.pausada) return;
     (c.itens || []).forEach(function (it) { itens.push({ k: it.k, t: it.t, d: it.d || 10, ini: c.inicio || "", fim: c.fim || "", de: c.de || "", ate: c.ate || "", c: c.id }); });
   });
@@ -780,6 +781,19 @@ function cardTV(c) {
     '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + '</div>' +
     '<div class="acts"><button class="btn sec" onclick="editarTV(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarTV(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button></div></div></div>';
 }
+function cardTVDono(L, c) {
+  var st = statusTV(c), its = c.itens || [];
+  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px;flex-wrap:wrap;max-width:210px">' + its.slice(0, 2).map(miniTV).join("") + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
+    '<div class="muted">Do responsável · ' + its.length + (its.length === 1 ? " mídia" : " mídias") + '</div>' +
+    '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + '</div>' +
+    '<div class="acts"><button class="btn bad" onclick="removerTVDono(\'' + L.id + '\',\'' + c.id + '\')">Remover</button></div></div></div>';
+}
+window.removerTVDono = async function (lid, cid) {
+  await carregarDono(); var d = S.dono[lid], c = d && (d.tv || []).find(function (x) { return x.id === cid; }); if (!c) { telaTV(); return; }
+  if (!confirm('Remover "' + c.nome + '" (do responsável) da TV?')) return;
+  d.tv = d.tv.filter(function (x) { return x.id !== cid; });
+  try { await gravarTexto("dados/dono/" + lid + ".json", JSON.stringify(d, null, 1), "painel: remove TV do responsável"); await salvarTudo("painel: remove TV do responsável"); (c.itens || []).forEach(function (it) { apagarMidia(it.k); }); telaTV(); toast("Removido."); } catch (e) { toast("Erro: " + e.message, 6000); }
+};
 function telaTV() {
   var box = $("tv-lista"), ls = tvLocais();
   if (!ls.length) { box.innerHTML = '<div class="card muted">Nenhum local com TV. Em <b>Locais</b>, edite um local e marque <b>TV</b>.</div>'; return; }
@@ -788,7 +802,8 @@ function telaTV() {
     return '<div style="margin:6px 0 22px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:18px">' + esc(L.nome) + '</h3><span class="pill">' + tvStatus(L.id) + '</span>' +
       '<span class="muted">TV: ' + esc(location.origin + "/tv/#" + L.id) + '</span>' +
       '<button class="btn" style="margin-left:auto" onclick="editarTV(\'\',\'' + L.id + '\')">+ Vídeo/imagem nesta TV</button></div>' +
-      (cs.length ? cs.map(cardTV).join("") : '<div class="card muted">Nada programado nesta TV ainda.</div>') + '</div>';
+      (cs.length ? cs.map(cardTV).join("") : '<div class="card muted">Nada programado nesta TV ainda.</div>') +
+      (L.resp ? '<h3 style="font-size:15px;margin:14px 0 8px;color:var(--tx2)">Da TV, enviados pelo responsável</h3>' + ((donoDe(L).tv || []).length ? donoDe(L).tv.map(function (c) { return cardTVDono(L, c); }).join("") : '<div class="card muted">O responsável ainda não enviou nada para a TV.</div>') : "") + '</div>';
   }).join("");
 }
 function prepImagemTV(file) {
