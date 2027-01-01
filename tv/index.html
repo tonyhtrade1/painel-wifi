@@ -17,6 +17,11 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
 #cfg{position:fixed;inset:0;background:#0b0b0d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:default}
 #cfg input{font-size:32px;padding:12px 16px;border-radius:12px;border:2px solid #ffc21a;background:#000;color:#fff;width:min(90vw,620px);text-align:center}
 #cfg button{font-size:26px;padding:12px 30px;border-radius:12px;border:0;background:#ffc21a;color:#1a1200;font-weight:700}
+#rel{position:fixed;top:2.2vw;right:2.2vw;z-index:5;display:none;background:rgba(8,12,20,.62);border:1px solid rgba(255,255,255,.14);border-radius:1.6vw;padding:.9vw 1.6vw 1vw;text-align:right;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#rel .h{font-size:4.4vw;font-weight:800;letter-spacing:-.1vw}
+#rel .d{font-size:1.45vw;color:#d6dbe3;margin-top:.2vw}
+#rel .c{font-size:1.9vw;font-weight:700;margin-top:.45vw}
+#rel .c small{font-size:1.2vw;font-weight:500;color:#d6dbe3}
 #info{position:fixed;right:10px;bottom:8px;font-size:12px;color:rgba(255,255,255,.35);display:none}
 </style>
 </head>
@@ -29,6 +34,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
  <input id="cod" autocomplete="off" autocapitalize="off" spellcheck="false">
  <button id="salvar">Salvar</button>
 </div>
+<div id="rel"><div class="h" id="rel-h"></div><div class="d" id="rel-d"></div><div class="c" id="rel-c"></div></div>
 <div id="info"></div>
 <script>
 "use strict";
@@ -77,7 +83,7 @@ async function buscarPlaylist() {
     if (!r.ok) throw new Error(r.status);
     var j = await r.json(); PL = j; ls("tv_pl", JSON.stringify(j));
   } catch (e) { var c = ls("tv_pl"); if (c && !PL) PL = JSON.parse(c); }
-  if (PL) { baixar(); limpar(); }
+  if (PL) { baixar(); limpar(); desenharRel(); buscarClima(); }
 }
 
 // ---------- cache das mídias ----------
@@ -147,6 +153,36 @@ function ping() {
   if (!PL || !PL.aovivo) return;
   var i = new Image(); i.src = PL.aovivo + "?l=tv-" + encodeURIComponent(LOCAL) + "&k=" + encodeURIComponent(PL.chave || "") + "&con=1&nav=" + (PL.itens ? PL.itens.length : 0) + "&t=" + Date.now();
 }
+
+
+// ---------- hora, data e clima ----------
+var CLIMA = null, climaEm = 0;
+var WMO = [[[0], "☀️", "🌙", "Céu limpo"], [[1], "🌤️", "🌙", "Poucas nuvens"], [[2], "⛅", "☁️", "Parcialmente nublado"], [[3], "☁️", "☁️", "Nublado"], [[45, 48], "🌫️", "🌫️", "Neblina"], [[51, 53, 55, 56, 57], "🌦️", "🌧️", "Garoa"], [[61, 63, 65, 66, 67], "🌧️", "🌧️", "Chuva"], [[71, 73, 75, 77, 85, 86], "❄️", "❄️", "Neve"], [[80, 81, 82], "🌧️", "🌧️", "Pancadas de chuva"], [[95, 96, 99], "⛈️", "⛈️", "Tempestade"]];
+function climaTxt(c) { for (var i = 0; i < WMO.length; i++) if (WMO[i][0].indexOf(c.code) >= 0) return [c.dia ? WMO[i][1] : WMO[i][2], WMO[i][3]]; return ["🌡️", ""]; }
+async function buscarClima() {
+  var inf = PL && PL.info; if (!inf || inf.lat == null) return;
+  if (Date.now() - climaEm < 15 * 60000 && CLIMA && CLIMA.lat === inf.lat) return;
+  try {
+    var r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + inf.lat + "&longitude=" + inf.lon + "&current=temperature_2m,weather_code,is_day&timezone=auto", { cache: "no-store" });
+    var j = await r.json(); if (!j.current) return;
+    CLIMA = { lat: inf.lat, temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, dia: j.current.is_day === 1 };
+    climaEm = Date.now(); ls("tv_clima", JSON.stringify(CLIMA));
+  } catch (e) { if (!CLIMA) { try { CLIMA = JSON.parse(ls("tv_clima") || "null"); } catch (e2) { } } }
+  desenharRel();
+}
+function desenharRel() {
+  var inf = PL && PL.info, box = $("rel");
+  if (!inf) { box.style.display = "none"; return; }
+  var d = new Date();
+  $("rel-h").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  var dt = ""; try { dt = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { dt = d.getDate() + "/" + (d.getMonth() + 1); }
+  $("rel-d").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+  if (CLIMA && CLIMA.lat === inf.lat) { var c = climaTxt(CLIMA); $("rel-c").innerHTML = c[0] + " " + CLIMA.temp + "° <small>" + String(inf.cidade || "").replace(/[<>&]/g, "") + "</small>"; $("rel-c").style.display = "block"; }
+  else $("rel-c").style.display = "none";
+  box.style.display = "block";
+}
+setInterval(desenharRel, 10000);
+setInterval(buscarClima, 5 * 60000);
 
 // ---------- início ----------
 (async function () {
