@@ -22,6 +22,17 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
 #rel .d{font-size:1.45vw;color:#d6dbe3;margin-top:.2vw}
 #rel .c{font-size:1.9vw;font-weight:700;margin-top:.45vw}
 #rel .c small{font-size:1.2vw;font-weight:500;color:#d6dbe3}
+#relt{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;background:radial-gradient(120% 90% at 50% 0%,#17395a 0%,#0b1d2e 55%,#041019 100%);line-height:1.05}
+#relt.on{opacity:1;visibility:visible}
+#relt .h{font-size:21vw;font-weight:800;letter-spacing:-.8vw;text-shadow:0 .6vw 2.4vw rgba(0,0,0,.45)}
+#relt .d{font-size:3.6vw;color:#cfd8e3;margin-top:1.2vw}
+#relt .bar{width:14vw;height:.55vw;border-radius:1vw;margin:2.4vw auto 2.2vw;background:linear-gradient(90deg,#fba43a,#f26b2a 55%,#d2343f)}
+#relt .c .t{text-align:left}
+#relt .c{display:flex;align-items:center;justify-content:center;gap:2vw;font-size:5.6vw;font-weight:800}
+#relt .c .e{font-size:7vw}
+#relt .c .t small{display:block;font-size:2.3vw;font-weight:500;color:#cfd8e3;margin-top:.5vw;text-align:left}
+#relt .mk{position:absolute;bottom:2.4vw;font-size:1.5vw;color:rgba(255,255,255,.35);font-weight:700;letter-spacing:.05vw}
+#relt .mk span{color:rgba(251,164,58,.7)}
 #info{position:fixed;right:10px;bottom:8px;font-size:12px;color:rgba(255,255,255,.35);display:none}
 </style>
 </head>
@@ -35,6 +46,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
  <button id="salvar">Salvar</button>
 </div>
 <div id="rel"><div class="h" id="rel-h"></div><div class="d" id="rel-d"></div><div class="c" id="rel-c"></div></div>
+<div id="relt"><div class="h" id="relt-h"></div><div class="d" id="relt-d"></div><div class="bar"></div><div class="c" id="relt-c"></div><div class="mk">Cine<span>mídia</span></div></div>
 <div id="info"></div>
 <script>
 "use strict";
@@ -115,6 +127,7 @@ async function fonte(it) {
 // ---------- reprodução ----------
 function proximo() {
   clearTimeout(timerImg);
+  if (relTela() && Date.now() - ultRel >= Math.max(1, PL.info.cada || 3) * 60000) { mostrarRelTela(); return; }
   var validos = PL ? PL.itens.filter(vale) : [];
   if (!validos.length) { limparPalco(); if (PL && PL.itens) msg(PL.itens.length ? "Nada programado para este horário." : "Aguardando programação..."); setTimeout(proximo, 15000); return; }
   pos = pos % validos.length;
@@ -170,13 +183,29 @@ async function buscarClima() {
   } catch (e) { if (!CLIMA) { try { CLIMA = JSON.parse(ls("tv_clima") || "null"); } catch (e2) { } } }
   desenharRel();
 }
+var ultRel = Date.now(), relTimer = null;
+function relTela() { return !!(PL && PL.info && PL.info.modo === "tela"); }
+function horaTxt(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function dataTxt(d) { var dt = ""; try { dt = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { dt = d.getDate() + "/" + (d.getMonth() + 1); } return dt.charAt(0).toUpperCase() + dt.slice(1); }
+function desenharRelTela() {
+  var inf = PL.info, d = new Date();
+  $("relt-h").textContent = horaTxt(d); $("relt-d").textContent = dataTxt(d);
+  if (CLIMA && CLIMA.lat === inf.lat) { var c = climaTxt(CLIMA); $("relt-c").innerHTML = '<span class="e">' + c[0] + '</span><span class="t">' + CLIMA.temp + '°<small>' + (c[1] ? c[1] + " · " : "") + String(inf.cidade || "").replace(/[<>&]/g, "") + '</small></span>'; $("relt-c").style.display = "flex"; }
+  else $("relt-c").style.display = "none";
+}
+function mostrarRelTela() {
+  ultRel = Date.now(); desenharRelTela(); semMsg(); $("relt").className = "on";
+  var p = $("palco"); if (p.firstChild && p.firstChild.pause) try { p.firstChild.pause(); } catch (e) { }
+  clearTimeout(relTimer);
+  relTimer = setTimeout(function () { ultRel = Date.now(); proximo(); setTimeout(function () { $("relt").className = ""; }, 400); }, Math.max(3, PL.info.dur || 10) * 1000);
+}
 function desenharRel() {
   var inf = PL && PL.info, box = $("rel");
-  if (!inf) { box.style.display = "none"; return; }
+  if ($("relt").className === "on" && inf) desenharRelTela();
+  if (!inf || inf.modo === "tela") { box.style.display = "none"; return; }
   var d = new Date();
-  $("rel-h").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  var dt = ""; try { dt = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { dt = d.getDate() + "/" + (d.getMonth() + 1); }
-  $("rel-d").textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+  $("rel-h").textContent = horaTxt(d);
+  $("rel-d").textContent = dataTxt(d);
   if (CLIMA && CLIMA.lat === inf.lat) { var c = climaTxt(CLIMA); $("rel-c").innerHTML = c[0] + " " + CLIMA.temp + "° <small>" + String(inf.cidade || "").replace(/[<>&]/g, "") + "</small>"; $("rel-c").style.display = "block"; }
   else $("rel-c").style.display = "none";
   box.style.display = "block";
