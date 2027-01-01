@@ -25,7 +25,7 @@ nav button{display:flex;align-items:center;gap:7px;background:none;border:0;colo
 nav button svg{width:19px;height:19px;flex:none}
 nav button:hover{background:var(--s2);color:var(--tx)}
 nav button.on{background:#fff1e8;color:var(--ac)}
-#sync{margin-left:auto;font-size:13px;color:var(--tx2);white-space:nowrap}
+#sync{margin-left:auto;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
 h2{font-size:22px;letter-spacing:-.3px;margin-bottom:4px}h3{font-size:16px}
 .sub{color:var(--tx2);margin-bottom:16px}
@@ -79,7 +79,7 @@ details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
 .vazio{text-align:center;padding:26px 16px;color:var(--tx2)}
 .vazio .ico{font-size:34px;display:block;margin-bottom:6px}
 @media (max-width:760px){
- header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+ header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top));backdrop-filter:none;-webkit-backdrop-filter:none;background:#fff}
  nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
  nav button{flex-direction:column;gap:3px;padding:6px 4px;font-size:11px;flex:1;border-radius:10px;min-width:0}
  nav button svg{width:23px;height:23px}
@@ -92,6 +92,7 @@ details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
  #modal{padding:14px 8px!important}
  .acts .btn{flex:1 1 auto}
+ .camp{flex-direction:column}
 }
 @media print{header,nav,.noprint,.acts,details.ajuda{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff;box-shadow:none}.chart .b{background:#c4571f}}
 
