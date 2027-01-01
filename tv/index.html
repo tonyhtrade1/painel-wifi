@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cinemídia TV</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:system-ui,Arial,sans-serif;color:#fff;cursor:none}
+#palco{position:fixed;inset:0;background:#000}
+#palco video,#palco img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .5s}
+#palco .on{opacity:1}
+#msg{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px}
+#msg .logo{font-size:64px;font-weight:800;letter-spacing:-2px}#msg .logo span{color:#ffc21a}
+#msg p{color:#aaa;font-size:22px}
+#cfg{position:fixed;inset:0;background:#0b0b0d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;cursor:default}
+#cfg input{font-size:32px;padding:12px 16px;border-radius:12px;border:2px solid #ffc21a;background:#000;color:#fff;width:min(90vw,620px);text-align:center}
+#cfg button{font-size:26px;padding:12px 30px;border-radius:12px;border:0;background:#ffc21a;color:#1a1200;font-weight:700}
+#info{position:fixed;right:10px;bottom:8px;font-size:12px;color:rgba(255,255,255,.35);display:none}
+</style>
+</head>
+<body>
+<div id="palco"></div>
+<div id="msg"><div class="logo">Cine<span>mídia</span></div><p id="msgtxt">Iniciando...</p></div>
+<div id="cfg">
+ <div style="font-size:40px;font-weight:800">Cine<span style="color:#ffc21a">mídia</span> TV</div>
+ <p style="color:#aaa;font-size:22px">Digite o código do local (aparece no painel, em Locais → Editar)</p>
+ <input id="cod" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <button id="salvar">Salvar</button>
+</div>
+<div id="info"></div>
+<script>
+"use strict";
+var REPO = "tonyhtrade1/anuncios-wifi", CACHE = "cinemidia-tv-v1";
+var LOCAL = "", PL = null, fila = [], pos = 0, atual = null, baixando = false, timerImg = null;
+var $ = function (id) { return document.getElementById(id); };
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function msg(t) { $("msgtxt").textContent = t; $("msg").style.display = "flex"; }
+function semMsg() { $("msg").style.display = "none"; }
+function info(t) { $("info").textContent = t; }
+
+// ---------- código do local ----------
+function pedirCodigo() {
+  $("cfg").style.display = "flex"; $("cod").value = LOCAL; setTimeout(function () { $("cod").focus(); }, 200);
+}
+$("salvar").onclick = function () {
+  var c = $("cod").value.trim().toLowerCase();
+  if (!/^[a-z0-9-]{2,40}$/.test(c)) { $("cod").style.borderColor = "#ef4444"; return; }
+  ls("tv_local", c); location.hash = c; location.reload();
+};
+$("cod").onkeydown = function (e) { if (e.key === "Enter") $("salvar").click(); };
+var toques = 0, tt = null;
+document.addEventListener("click", function (e) {
+  if ($("cfg").style.display === "flex") return;
+  if (e.clientX < 120 && e.clientY < 120) { toques++; clearTimeout(tt); tt = setTimeout(function () { toques = 0; }, 2000); if (toques >= 5) pedirCodigo(); }
+});
+document.addEventListener("keydown", function (e) {
+  if ($("cfg").style.display === "flex") return;
+  if (e.key === "Menu" || e.key === "ContextMenu" || e.key === "F2") pedirCodigo();
+  if (e.key === "i" || e.key === "Info") $("info").style.display = $("info").style.display === "block" ? "none" : "block";
+});
+
+// ---------- programação ----------
+function hojeStr() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function hmAgora() { var d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+function vale(it) {
+  var h = hojeStr(); if (it.ini && h < it.ini) return false; if (it.fim && h > it.fim) return false;
+  if (it.de && it.ate && it.de !== it.ate) { var a = hmAgora(); if (it.de < it.ate) { if (a < it.de || a >= it.ate) return false; } else { if (a < it.de && a >= it.ate) return false; } }
+  return true;
+}
+function url(it) { return PL.midia + it.k; }
+async function buscarPlaylist() {
+  try {
+    var r = await fetch("https://api.github.com/repos/" + REPO + "/contents/tv/" + LOCAL + ".json?ref=main&t=" + Date.now(), { headers: { Accept: "application/vnd.github.raw" }, cache: "no-store" });
+    if (r.status === 404) { PL = { itens: [], midia: "" }; ls("tv_pl", null); msg("Local \"" + LOCAL + "\" sem programação de TV. Confira o código no painel."); return; }
+    if (!r.ok) throw new Error(r.status);
+    var j = await r.json(); PL = j; ls("tv_pl", JSON.stringify(j));
+  } catch (e) { var c = ls("tv_pl"); if (c && !PL) PL = JSON.parse(c); }
+  if (PL) { baixar(); limpar(); }
+}
+
+// ---------- cache das mídias ----------
+async function temCache(u) { try { var c = await caches.open(CACHE); return !!(await c.match(u)); } catch (e) { return false; } }
+async function baixar() {
+  if (baixando || !PL || !window.caches) return; baixando = true;
+  try {
+    var c = await caches.open(CACHE);
+    for (var i = 0; i < PL.itens.length; i++) {
+      var u = url(PL.itens[i]);
+      if (await c.match(u)) continue;
+      info("baixando " + (i + 1) + "/" + PL.itens.length);
+      try { var r = await fetch(u); if (r.ok) await c.put(u, r); } catch (e) { }
+    }
+    info("ok · " + PL.itens.length + " mídias · " + new Date().toLocaleTimeString());
+  } catch (e) { }
+  baixando = false;
+}
+async function limpar() {
+  if (!PL || !window.caches) return;
+  try { var c = await caches.open(CACHE), ks = await c.keys(), usar = PL.itens.map(url); for (var i = 0; i < ks.length; i++) if (usar.indexOf(ks[i].url) < 0) await c.delete(ks[i]); } catch (e) { }
+}
+async function fonte(it) {
+  var u = url(it);
+  try { var c = await caches.open(CACHE), r = await c.match(u); if (r) return { src: URL.createObjectURL(await r.blob()), blob: true }; } catch (e) { }
+  return navigator.onLine ? { src: u, blob: false } : null;
+}
+
+// ---------- reprodução ----------
+function proximo() {
+  clearTimeout(timerImg);
+  var validos = PL ? PL.itens.filter(vale) : [];
+  if (!validos.length) { limparPalco(); if (PL && PL.itens) msg(PL.itens.length ? "Nada programado para este horário." : "Aguardando programação..."); setTimeout(proximo, 15000); return; }
+  pos = pos % validos.length;
+  var it = validos[pos]; pos++;
+  tocar(it, validos.length);
+}
+function limparPalco() { var p = $("palco"); while (p.firstChild) { var el = p.firstChild; if (el.dataset.blob) URL.revokeObjectURL(el.src); p.removeChild(el); } }
+async function tocar(it, total) {
+  var f = await fonte(it);
+  if (!f) { setTimeout(proximo, total > 1 ? 100 : 5000); return; }
+  var p = $("palco"), velho = p.firstChild, el;
+  if (it.t === "v") {
+    el = document.createElement("video"); el.playsInline = true; el.setAttribute("playsinline", ""); el.preload = "auto"; el.muted = ls("tv_mudo") === "1";
+    el.onended = proximo;
+    el.onerror = function () { proximo(); };
+  } else { el = document.createElement("img"); el.alt = ""; }
+  if (f.blob) el.dataset.blob = "1";
+  el.src = f.src; p.appendChild(el);
+  var mostrar = function () {
+    el.className = "on"; semMsg();
+    if (velho) setTimeout(function () { if (velho.dataset.blob) URL.revokeObjectURL(velho.src); if (velho.parentNode) velho.parentNode.removeChild(velho); }, 600);
+  };
+  if (it.t === "v") {
+    el.oncanplay = function () { el.oncanplay = null; mostrar(); };
+    try { await el.play(); } catch (e) { el.muted = true; ls("tv_mudo", "1"); try { await el.play(); } catch (e2) { proximo(); return; } }
+    timerImg = setTimeout(function () { if (el.paused) proximo(); }, 15000);
+    el.onplaying = function () { clearTimeout(timerImg); };
+  } else {
+    el.onload = mostrar; el.onerror = proximo;
+    timerImg = setTimeout(proximo, Math.max(3, it.d || 10) * 1000);
+  }
+}
+
+// ---------- status online ----------
+function ping() {
+  if (!PL || !PL.aovivo) return;
+  var i = new Image(); i.src = PL.aovivo + "?l=tv-" + encodeURIComponent(LOCAL) + "&k=" + encodeURIComponent(PL.chave || "") + "&con=1&nav=" + (PL.itens ? PL.itens.length : 0) + "&t=" + Date.now();
+}
+
+// ---------- início ----------
+(async function () {
+  LOCAL = (decodeURIComponent(location.hash.slice(1)) || ls("tv_local") || "").toLowerCase();
+  if (!LOCAL) { semMsg(); pedirCodigo(); return; }
+  ls("tv_local", LOCAL);
+  try { if (navigator.wakeLock) { var wl = await navigator.wakeLock.request("screen"); document.addEventListener("visibilitychange", async function () { if (document.visibilityState === "visible") try { wl = await navigator.wakeLock.request("screen"); } catch (e) { } }); } } catch (e) { }
+  if (navigator.storage && navigator.storage.persist) try { await navigator.storage.persist(); } catch (e) { }
+  msg("Carregando programação...");
+  await buscarPlaylist();
+  setInterval(buscarPlaylist, 120000);
+  setInterval(ping, 60000); setTimeout(ping, 3000);
+  setTimeout(function () { location.reload(); }, 6 * 3600000 + Math.random() * 600000);
+  proximo();
+})();
+</script>
+</body>
+</html>
