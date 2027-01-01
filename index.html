@@ -3,734 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel Wi-Fi Anúncios</title>
+<title>Cinemídia · Sua marca na TV e no Wi-Fi dos estabelecimentos</title>
+<meta name="description" content="Cinemídia: anúncios em TVs e no Wi-Fi grátis de bares, distribuidoras e comércios de Brasília.">
 <style>
-:root{--bg:#0f0f10;--s1:#18181b;--s2:#222226;--line:#2e2e33;--tx:#efefef;--tx2:#a1a1aa;--ac:#ffc21a;--ac2:#1a1200;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--series:#d28e05}
+:root{--bg:#0b0b0d;--s1:#15151a;--line:#2a2a31;--tx:#f2f2f2;--tx2:#a5a5ad;--ac:#ffc21a;--ac2:#1a1200}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--s1);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header h1{font-size:18px}header h1 span{color:var(--ac)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--tx2);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
-nav button.on{background:var(--s2);color:var(--tx);border-color:var(--line)}
-#sync{margin-left:auto;font-size:13px;color:var(--tx2)}
-main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
-h2{font-size:20px;margin-bottom:4px}.sub{color:var(--tx2);margin-bottom:18px}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-label{display:block;font-size:13px;color:var(--tx2);margin:10px 0 4px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 10px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:var(--ac2);border:0;border-radius:9px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--line)}.btn.bad{background:none;color:var(--bad);border:1px solid #5b2323}
-.btn:disabled{opacity:.5;cursor:wait}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--tx2);font-weight:500;border-bottom:1px solid var(--line);padding:8px 6px}
-td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
-.dot{width:8px;height:8px;border-radius:50%}
-.thumb{width:54px;height:96px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
-.camp{display:flex;gap:14px;align-items:flex-start}
-.camp .info{flex:1}.muted{color:var(--tx2);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
-.tile b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
-.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px;border-bottom:1px solid var(--line)}
-.chart .b{flex:1;background:var(--series);border-radius:4px 4px 0 0;min-height:1px;position:relative}
-.chart .b:hover{filter:brightness(1.25)}
-.chart .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tx2);white-space:nowrap}
-#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--ac);padding:12px 16px;border-radius:10px;z-index:30;max-width:360px}
-.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:6px;margin:0;background:var(--s2);padding:6px 10px;border-radius:8px;color:var(--tx);cursor:pointer}
-.chk input{width:auto}
-.hide{display:none!important}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
-ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
-@media print{header,nav,.noprint,.acts{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff}.chart .b{background:#c47f00}}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px}.logo span{color:var(--ac)}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-1px;margin-bottom:18px}
+h1 em{font-style:normal;color:var(--ac)}
+.lead{color:var(--tx2);font-size:18px;max-width:520px;margin-bottom:28px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--ac);color:var(--ac2)}
+.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.tela{aspect-ratio:9/16;max-width:280px;margin:0 auto;border-radius:28px;border:8px solid #222;background:linear-gradient(160deg,#2a1a00,#0b0b0d 60%);position:relative;overflow:hidden;box-shadow:0 30px 80px rgba(255,194,26,.12)}
+.tela .ad{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:10px}
+.tela .tag{font-size:12px;letter-spacing:2px;color:var(--ac);text-transform:uppercase}
+.tela b{font-size:30px;line-height:1.1}
+.tela .bar{position:absolute;left:18px;right:18px;bottom:22px;height:6px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden}
+.tela .bar i{display:block;height:100%;width:0;background:var(--ac);animation:enche 8s linear infinite}
+@keyframes enche{to{width:100%}}
+section{padding:48px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin-bottom:8px;letter-spacing:-.5px}
+.sub{color:var(--tx2);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card .n{font-size:13px;color:var(--ac);font-weight:700;margin-bottom:8px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--tx2);font-size:15px}
+.cta{text-align:center;padding:56px 0}
+footer{border-top:1px solid var(--line);padding:24px 0;color:var(--tx2);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer a{color:var(--tx2)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}.tela{max-width:220px}}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
- <h1>Painel <span>Wi-Fi Anúncios</span></h1>
- <nav id="nav" class="hide">
-  <button data-p="locais" class="on">Locais</button>
-  <button data-p="campanhas">Anunciantes</button>
-  <button data-p="relatorios">Relatórios</button>
-  <button data-p="config">Configurações</button>
- </nav>
- <div id="sync"></div>
+ <div class="logo">Cine<span>mídia</span></div>
+ <a class="btn sec" href="local.html" style="padding:10px 16px">Área do parceiro</a>
 </header>
-<main>
 
-<section id="p-login" class="card" style="max-width:520px;margin:40px auto">
- <h2>Entrar</h2>
- <p class="sub">O painel usa o seu GitHub para guardar locais, campanhas e imagens. Cole um <b>token de acesso</b> do GitHub (ele fica salvo só neste navegador).</p>
- <label>Repositório de dados (usuario/repositorio)</label>
- <input id="l-repo" value="tonyhtrade1/anuncios-wifi">
- <label>Token do GitHub</label>
- <input id="l-token" type="password" autocomplete="off" placeholder="github_pat_...">
- <div class="acts"><button class="btn" id="l-entrar">Entrar</button></div>
- <details style="margin-top:16px"><summary class="muted" style="cursor:pointer">Como criar o token</summary>
-  <ol class="passos muted" style="margin-top:8px">
-   <li>No GitHub, abra <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> e clique em <b>Generate new token</b>.</li>
-   <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque o repositório de dados.</li>
-   <li>Em <b>Permissions → Repository permissions</b>, mude <b>Contents</b> para <b>Read and write</b>.</li>
-   <li>Gere o token, copie e cole aqui.</li>
-  </ol></details>
- <p id="l-erro" class="muted" style="color:var(--bad);margin-top:10px"></p>
-</section>
-
-<section id="p-locais" class="hide">
- <h2>Locais</h2><p class="sub">Cada local é uma MikroTik. As mudanças chegam nela em poucos minutos (normalmente 2 a 7).</p>
- <div id="locais-lista"></div>
- <div class="acts"><button class="btn" id="novo-local">+ Novo local</button></div>
-</section>
-
-<section id="p-campanhas" class="hide">
- <h2>Anunciantes</h2><p class="sub">Separados por local. Cada anunciante tem suas datas e uma ou mais imagens verticais (1080×1920). Cada local guarda até 10 slides; cada pessoa vê alguns deles, em rodízio.</p>
- <div id="camp-lista"></div>
- 
-</section>
-
-<section id="p-relatorios" class="hide">
- <h2>Relatórios</h2><p class="sub">Visualizações = pessoas que viram o anúncio até liberar a internet. Cada visualização conta para todas as campanhas que estavam no ar naquele local.</p>
- <div class="card noprint"><div class="row">
-  <div><label>De</label><input type="date" id="r-de"></div>
-  <div><label>Até</label><input type="date" id="r-ate"></div>
-  <div><label>Local</label><select id="r-local"></select></div>
-  <div><label>Anunciante</label><select id="r-camp"></select></div>
-  <div style="flex:0"><button class="btn sec" id="r-atual">Atualizar</button></div>
- </div></div>
- <div id="r-corpo"></div>
-</section>
-
-<section id="p-config" class="hide">
- <h2>Configurações</h2><p class="sub">Dados gerais do sistema.</p>
- <div class="card">
-  <h3>Coleta de visualizações (Google Formulários)</h3>
-  <p class="muted">As MikroTiks enviam os números para um formulário do Google, e o painel lê as respostas pela planilha publicada.</p>
-  <label>Link de envio do formulário (termina em /formResponse)</label><input id="c-form">
-  <div class="row">
-   <div><label>Campo local</label><input id="c-f-local" placeholder="entry.123"></div>
-   <div><label>Campo visualizações</label><input id="c-f-views"></div>
-   <div><label>Campo únicos</label><input id="c-f-uni"></div>
+<div class="hero">
+ <div>
+  <h1>Sua marca na <em>TV</em> e no <em>Wi-Fi</em> de quem está no estabelecimento.</h1>
+  <p class="lead">A Cinemídia exibe anúncios nas TVs dos estabelecimentos parceiros e na tela do Wi-Fi grátis: antes de navegar, o cliente vê a sua propaganda.</p>
+  <div class="btns">
+   <a class="btn" id="wa" href="#" target="_blank" rel="noopener">Quero anunciar</a>
+   <a class="btn sec" href="#como">Como funciona</a>
   </div>
-  <div class="row">
-   <div><label>Campo campanhas</label><input id="c-f-camp"></div>
-   <div><label>Campo tempo ligado</label><input id="c-f-up"></div>
-   <div><label>Campo versão</label><input id="c-f-ver"></div>
-  </div>
-  <div class="row">
-   <div><label>Campo conectados</label><input id="c-f-con"></div>
-   <div><label>Campo navegando</label><input id="c-f-nav"></div>
-  </div>
-  <label>Link da planilha publicada em CSV</label><input id="c-csv">
-  <h3 style="margin-top:18px">Conectados ao vivo (Google Apps Script)</h3>
-  <div class="row"><div><label>Link do app (termina em /exec)</label><input id="c-aovivo"></div><div style="flex:0 0 220px"><label>Chave das MikroTiks</label><input id="c-chave"></div></div>
-  <h3 style="margin-top:18px">Registro de conexões (Marco Civil)</h3>
-  <p class="sub" style="margin:4px 0 8px">Cada MikroTik envia entrada/saída de cada aparelho (MAC, IP, IP público, data e hora). A planilha é privada: só abre na sua conta Google. Guarde por no mínimo 1 ano.</p>
-  <div class="acts" style="margin-top:0"><a class="btn sec" id="c-reg" target="_blank" rel="noopener" href="#">Abrir planilha de registros</a></div>
-  <div class="acts"><button class="btn" id="c-salvar">Salvar configurações</button><button class="btn sec" id="c-portal">Republicar páginas do portal</button><button class="btn bad" id="c-sair">Sair deste navegador</button></div>
+ </div>
+ <div class="tela" aria-hidden="true">
+  <div class="ad"><span class="tag">Wi-Fi grátis</span><b>Seu anúncio aqui</b><span style="color:var(--tx2);font-size:14px">A internet libera em alguns segundos</span></div>
+  <div class="bar"><i></i></div>
+ </div>
+</div>
+
+<section id="como">
+ <h2>Como funciona</h2>
+ <p class="sub">Duas telas para a mesma mensagem, no momento em que o cliente está ali.</p>
+ <div class="grid">
+  <div class="card"><div class="n">01</div><h3>TVs nos estabelecimentos</h3><p>Seu vídeo ou imagem passa em rodízio nas TVs dos parceiros, o dia todo.</p></div>
+  <div class="card"><div class="n">02</div><h3>Wi-Fi grátis com anúncio</h3><p>Ao conectar no Wi-Fi, o cliente vê seu anúncio por alguns segundos antes de navegar.</p></div>
+  <div class="card"><div class="n">03</div><h3>Horários e datas</h3><p>Escolha quando sua campanha aparece: dias, horários e locais.</p></div>
+  <div class="card"><div class="n">04</div><h3>Relatórios</h3><p>Acompanhe quantas pessoas viram seu anúncio em cada local.</p></div>
  </div>
 </section>
 
-<div id="modal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;overflow:auto;padding:30px 14px">
- <div class="card" style="max-width:640px;margin:0 auto" id="modal-c"></div>
+<section>
+ <h2>Tem um estabelecimento?</h2>
+ <p class="sub">Ofereça Wi-Fi grátis aos seus clientes e divulgue suas próprias promoções na tela de acesso e na TV.</p>
+ <div class="btns"><a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener">Quero ser parceiro</a><a class="btn sec" href="local.html">Já sou parceiro · Entrar</a></div>
+</section>
+
+<div class="cta">
+ <h2>Vamos colocar sua marca na tela?</h2>
+ <p class="sub">Fale com a gente pelo WhatsApp.</p>
+ <a class="btn" id="wa3" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
 </div>
-<div id="tip"></div>
-</main>
 
+<footer>
+ <span>© <span id="ano"></span> Cinemídia · Brasília-DF</span>
+ <span>Wi-Fi com registro de conexões conforme o Marco Civil da Internet</span>
+</footer>
+</div>
 <script>
-"use strict";
-// ---------- estado ----------
-var PADRAO = {
-  form: "https://docs.google.com/forms/d/e/1FAIpQLSf0DgyMB9yRTq-TeCtRa4N_nj6Mlj0ACkTXpQ6wi_lLoTULJw/formResponse",
-  campos: { local: "entry.509836486", views: "entry.639474066", uni: "entry.2036194128", camp: "entry.549118924", up: "entry.868056548", ver: "entry.2036148532", con: "entry.837945628", nav: "entry.617331301" },
-  aovivo: "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec",
-  chave: "b0ae21dd5b0d761b",
-  reg: { form: "https://docs.google.com/forms/d/e/1FAIpQLSd7pFk-Zvb45uGwiLut2_-cNGPFQos1I-hXpz2HSIhC7vtgfQ/formResponse", planilha: "https://docs.google.com/spreadsheets/d/1OjA6oT8_gp-Hr7lw38W6KJzdA_fXDoF1XqrPjzer_tA/edit", e: { local: "entry.816825857", evento: "entry.2055874799", mac: "entry.1565918532", ip: "entry.1038728778", wan: "entry.1797658776", hora: "entry.1156694507" } },
-  csv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTa4GalDJ9iSzizcm8EtRj3KZuu2lEbiTk1c8dpo4HaPxuHjkHVHmi0CHHSaIzggRXEAhu0yy8VGUuo/pub?gid=67714225&single=true&output=csv"
-};
-var S = { repo: "", token: "", branch: "main", sistema: null, locais: [], camps: [], dono: {}, shas: {}, stats: null };
-var $ = function (id) { return document.getElementById(id); };
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-function toast(msg, ms) { var t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3500); }
-function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
-function hoje() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-function idNovo() { return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
-function slug(s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "local"; }
-
-// ---------- GitHub ----------
-function b64enc(str) { return btoa(unescape(encodeURIComponent(str))); }
-function b64dec(b) { return decodeURIComponent(escape(atob(b.replace(/\n/g, "")))); }
-async function gh(path, opt) {
-  opt = opt || {};
-  var r = await fetch("https://api.github.com/repos/" + S.repo + path, {
-    method: opt.method || "GET",
-    headers: { "Authorization": "Bearer " + S.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-    body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store"
-  });
-  if (r.status === 404 && opt.ok404) return null;
-  if (!r.ok) { var t = await r.text(); throw new Error("GitHub " + r.status + ": " + t.slice(0, 160)); }
-  return r.status === 204 ? null : r.json();
-}
-async function lerArquivo(caminho) {
-  var j = await gh("/contents/" + caminho + "?ref=" + S.branch, { ok404: true });
-  if (!j) return null;
-  S.shas[caminho] = j.sha;
-  return b64dec(j.content);
-}
-async function gravar(caminho, conteudoB64, msg) {
-  if (S.shas[caminho] === undefined) { var j = await gh("/contents/" + caminho + "?ref=" + S.branch, { ok404: true }); S.shas[caminho] = j ? j.sha : null; }
-  var body = { message: msg || ("painel: " + caminho), content: conteudoB64, branch: S.branch };
-  if (S.shas[caminho]) body.sha = S.shas[caminho];
-  var r = await gh("/contents/" + caminho, { method: "PUT", body: body });
-  S.shas[caminho] = r.content.sha;
-}
-function gravarTexto(c, txt, msg) { return gravar(c, b64enc(txt), msg); }
-async function apagar(caminho, msg) {
-  if (!S.shas[caminho]) { var j = await gh("/contents/" + caminho + "?ref=" + S.branch, { ok404: true }); if (!j) return; S.shas[caminho] = j.sha; }
-  await gh("/contents/" + caminho, { method: "DELETE", body: { message: msg || ("painel: apaga " + caminho), sha: S.shas[caminho], branch: S.branch } });
-  delete S.shas[caminho];
-}
-async function porteiro(q) {
-  var r = await fetch(S.sistema.aovivo || PADRAO.aovivo, { method: "POST", body: JSON.stringify(q) });
-  var j = await r.json(); if (j.erro) throw new Error("Porteiro: " + j.erro); return j;
-}
-function rawUrl(c) { return "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/" + c; }
-
-// ---------- carregar ----------
-async function carregar() {
-  $("sync").textContent = "Carregando...";
-  var sis = await lerArquivo("dados/sistema.json");
-  S.sistema = sis ? JSON.parse(sis) : { portal: 0, form: "", campos: {}, csv: "" };
-  if (!S.sistema.form) { S.sistema.form = PADRAO.form; S.sistema.campos = PADRAO.campos; S.sistema.csv = PADRAO.csv; }
-  if (!S.sistema.aovivo) { S.sistema.aovivo = PADRAO.aovivo; S.sistema.chave = PADRAO.chave; }
-  if (!S.sistema.reg) S.sistema.reg = PADRAO.reg;
-  if (S.sistema.campos && !S.sistema.campos.con && S.sistema.form === PADRAO.form) { S.sistema.campos.con = PADRAO.campos.con; S.sistema.campos.nav = PADRAO.campos.nav; }
-  var l = await lerArquivo("dados/locais.json"); S.locais = l ? JSON.parse(l) : [];
-  var c = await lerArquivo("dados/campanhas.json"); S.camps = c ? JSON.parse(c) : [];
-  await carregarDono();
-  $("sync").textContent = "Conectado a " + S.repo;
-  if (!S.sistema.portal) { try { await publicarPortal(); } catch (e) { toast("Não consegui publicar o portal: " + e.message, 6000); } }
-}
-async function carregarDono() {
-  S.dono = {};
-  for (var i = 0; i < S.locais.length; i++) {
-    var L = S.locais[i]; if (!L.resp) continue;
-    try { var t = await lerArquivo("dados/dono/" + L.id + ".json"); S.dono[L.id] = t ? JSON.parse(t) : { camps: [] }; } catch (e) { S.dono[L.id] = { camps: [] }; }
-    S.dono[L.id].camps = S.dono[L.id].camps || [];
-  }
-}
-function donoDe(L) { return L && L.resp ? (S.dono[L.id] || { camps: [] }) : null; }
-function efetivo(L) { var d = donoDe(L), r = { min: L.min, down: L.down || "", up: L.up || "" }; if (d) { if (d.min) r.min = d.min; if (d.down !== undefined) { r.down = d.down || ""; r.up = d.up || ""; } } return r; }
-async function salvarTudo(msg) {
-  $("sync").textContent = "Salvando...";
-  await carregarDono();
-  await gravarTexto("dados/locais.json", JSON.stringify(S.locais, null, 1), msg);
-  await gravarTexto("dados/campanhas.json", JSON.stringify(S.camps, null, 1), msg);
-  for (var i = 0; i < S.locais.length; i++) { if (S.locais[i].resp) delete S.shas["cfg/" + S.locais[i].id + ".txt"]; await gravarTexto("cfg/" + S.locais[i].id + ".txt", cfgLocal(S.locais[i]), msg); }
-  $("sync").textContent = "Salvo · chega nas MikroTiks em poucos minutos";
-}
-function hm(s) { return String(parseInt(s.replace(":", ""), 10) || 0); }
-function d8(s) { return s ? s.replace(/-/g, "") : "0"; }
-function campsDoLocal(lid) {
-  return S.camps.filter(function (c) { return !c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(lid) >= 0); });
-}
-function cfgLocal(L) {
-  var ef = efetivo(L);
-  var linhas = ["v=" + Date.now(), "nome=" + L.nome, "seg=" + L.seg, "min=" + ef.min, "down=" + ef.down, "up=" + ef.up, "portal=" + (S.sistema.portal || 0)];
-  if (L.link) { linhas.push("link=" + L.link); linhas.push("linktxt=" + (L.linktxt || "Saiba mais")); }
-  var d = donoDe(L);
-  campsDoLocal(L.id).concat(d ? d.camps.filter(function (c) { return !c.pausada; }) : []).forEach(function (c) { arqs(c).forEach(function (f) { var h = (c.horas || {})[f]; linhas.push("img=" + f + ";" + d8(c.inicio) + ";" + d8(c.fim) + (h && h.de && h.ate && h.de !== h.ate ? ";" + hm(h.de) + ";" + hm(h.ate) : "")); }); });
-  return linhas.join("\n") + "\n";
-}
-async function publicarPortal() {
-  var a = await (await fetch("portal/login.html", { cache: "no-store" })).text();
-  var b = await (await fetch("portal/alogin.html", { cache: "no-store" })).text();
-  await gravarTexto("portal/login.html", a, "painel: portal");
-  await gravarTexto("portal/alogin.html", b, "painel: portal");
-  S.sistema.portal = (S.sistema.portal || 0) + 1;
-  await gravarTexto("dados/sistema.json", JSON.stringify(S.sistema, null, 1), "painel: portal");
-  if (S.locais.length) await salvarTudo("painel: nova versão do portal");
-}
-
-// ---------- estatísticas ----------
-function parseCSV(t) {
-  var rows = [], row = [], f = "", q = false;
-  for (var i = 0; i < t.length; i++) {
-    var ch = t[i];
-    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
-    else if (ch === '"') q = true; else if (ch === ",") { row.push(f); f = ""; }
-    else if (ch === "\n") { row.push(f); rows.push(row); row = []; f = ""; } else if (ch !== "\r") f += ch;
-  }
-  if (f || row.length) { row.push(f); rows.push(row); }
-  return rows;
-}
-function parseData(s) {
-  var m = /(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):?(\d{2})?/.exec(s);
-  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0));
-  var d = new Date(s); return isNaN(d) ? null : d;
-}
-async function carregarStats(forcar) {
-  if (S.stats && !forcar) return S.stats;
-  if (!S.sistema.csv) { S.stats = []; return S.stats; }
-  var t = await (await fetch(S.sistema.csv + (S.sistema.csv.indexOf("?") > 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })).text();
-  var rows = parseCSV(t); var cab = rows.shift() || [];
-  var idx = function (rx, def) { for (var i = 0; i < cab.length; i++) if (rx.test(cab[i])) return i; return def; };
-  var iT = 0, iL = idx(/local/i, 1), iV = idx(/visualiz|views/i, 2), iU = idx(/unic|únic/i, 3), iC = idx(/campanh/i, 4), iUp = idx(/ligado|uptime/i, 5), iVer = idx(/vers/i, 6), iCon = idx(/conectad/i, -1), iNav = idx(/navegand/i, -1);
-  S.stats = rows.filter(function (r) { return r.length > 2; }).map(function (r) {
-    return { t: parseData(r[iT]), local: (r[iL] || "").trim(), v: parseInt(r[iV], 10) || 0, u: parseInt(r[iU], 10) || 0,
-      raw: r[iC] || "", camps: (r[iC] || "").split("-").filter(Boolean), up: r[iUp] || "", ver: r[iVer] || "", con: iCon >= 0 && r[iCon] !== "" ? parseInt(r[iCon], 10) : null, nav: iNav >= 0 && r[iNav] !== "" ? parseInt(r[iNav], 10) : null };
-  }).filter(function (r) { return r.t; });
-  return S.stats;
-}
-var VIVO = null, vivoTimer = null;
-async function lerVivo() {
-  if (!S.sistema || !S.sistema.aovivo) return;
-  try { var j = await (await fetch(S.sistema.aovivo + "?t=" + Date.now(), { cache: "no-store" })).json(); VIVO = j; VIVO.dif = Date.now() - j.agora; } catch (e) { }
-  if (!$("p-locais").classList.contains("hide")) desenharLocais();
-}
-function vivoDe(lid) { if (!VIVO || !VIVO.locais || !VIVO.locais[lid]) return null; var v = VIVO.locais[lid]; return { c: v.c, n: v.n, idade: (VIVO.agora - v.t) / 1000 }; }
-function ultimoContato(lid) {
-  if (!S.stats) return null; var u = null;
-  S.stats.forEach(function (r) { if (r.local === lid && (!u || r.t > u.t)) u = r; }); return u;
-}
-function quandoTxt(d) {
-  if (!d) return "nunca";
-  var m = Math.round((Date.now() - d.getTime()) / 60000);
-  if (m < 1) return "agora"; if (m < 60) return "há " + m + " min"; if (m < 1440) return "há " + Math.round(m / 60) + " h";
-  return d.toLocaleString("pt-BR");
-}
-
-// ---------- telas ----------
-function abrir(p) {
-  ["locais", "campanhas", "relatorios", "config"].forEach(function (x) { $("p-" + x).classList.toggle("hide", x !== p); });
-  Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) { b.classList.toggle("on", b.dataset.p === p); });
-  if (p === "locais") telaLocais(); if (p === "campanhas") telaCamps(); if (p === "relatorios") telaRel(); if (p === "config") telaConfig();
-}
-async function telaLocais() {
-  if (!S.locais.length) { $("locais-lista").innerHTML = '<div class="card muted">Nenhum local ainda. Clique em <b>+ Novo local</b>.</div>'; return; }
-  try { await carregarStats(); } catch (e) { }
-  desenharLocais();
-  if (!vivoTimer && S.sistema.aovivo) { lerVivo(); vivoTimer = setInterval(lerVivo, 15000); }
-}
-function desenharLocais() {
-  var box = $("locais-lista"); if (!S.locais.length) return;
-  var tot = 0, totN = 0, temVivo = false;
-  S.locais.forEach(function (L) { var v = vivoDe(L.id); if (v && v.idade < 120) { tot += v.c; totN += v.n; temVivo = true; } });
-  var topo = temVivo ? '<div class="tiles"><div class="tile"><b>' + tot + '</b><span><span style="color:var(--ok)">●</span> conectados agora (todos os locais)</span></div><div class="tile"><b>' + totN + '</b><span>navegando agora</span></div></div>' : "";
-  box.innerHTML = topo + '<div class="grid">' + S.locais.map(function (L) {
-    var u = ultimoContato(L.id), on = u && (Date.now() - u.t.getTime()) < 40 * 60000, v = vivoDe(L.id);
-    if (v) on = v.idade < 120;
-    var cor = !u && !v ? "var(--tx2)" : on ? "var(--ok)" : "var(--bad)", st = !u && !v ? "Sem contato" : on ? "Online" : "Offline";
-    var n = slidesHoje(L.id);
-    return '<div class="card" style="margin:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>' + esc(L.nome) + '</b><span class="pill"><span class="dot" style="background:' + cor + '"></span>' + st + '</span></div>' +
-      '<div class="muted">' + esc(L.endereco || "") + '</div>' +
-      '<table style="margin-top:10px"><tr><td class="muted">Anúncio</td><td class="n">' + L.seg + ' s</td></tr><tr><td class="muted">Internet</td><td class="n">' + efetivo(L).min + ' min</td></tr>' +
-      '<tr><td class="muted">Velocidade</td><td class="n">' + (efetivo(L).down ? esc(efetivo(L).down) + " ↓ / " + esc(efetivo(L).up) + " ↑" : "sem limite") + '</td></tr>' +
-      '<tr><td class="muted">Responsável</td><td class="n">' + (L.resp ? '<span style="color:var(--ok)">sim</span> · ' + donoDe(L).camps.length + ' anúncio(s) dele' : "não") + '</td></tr><tr><td class="muted">Slides no ar hoje</td><td class="n">' + n + (n > 10 ? ' <span style="color:var(--warn)">(só 10 entram)</span>' : "") + '</td></tr>' +
-      '<tr><td class="muted">Aparelhos no Wi-Fi' + (v && on ? ' <span style="color:var(--ok)">● ao vivo</span>' : "") + '</td><td class="n">' + (v && on ? "<b>" + v.c + "</b> conectados · " + v.n + " navegando" : (on && u && u.con != null ? "<b>" + u.con + "</b> conectados · " + (u.nav || 0) + " navegando" : "—")) + '</td></tr>' +
-      '<tr><td class="muted">Último contato</td><td class="n">' + (v ? (v.idade < 60 ? "agora" : quandoTxt(new Date(Date.now() - v.idade * 1000))) : quandoTxt(u && u.t)) + '</td></tr></table>' +
-      '<div class="acts"><button class="btn sec" onclick="editarLocal(\'' + L.id + '\')">Editar</button><button class="btn sec" onclick="instalar(\'' + L.id + '\')">Instalar na MikroTik</button></div></div>';
-  }).join("") + "</div>";
-}
-function campo(id, rot, val, extra) { return '<label>' + rot + '</label><input id="' + id + '" value="' + esc(val) + '" ' + (extra || "") + '>'; }
-function modal(html) { $("modal-c").innerHTML = html; $("modal").classList.remove("hide"); }
-function fechar() { $("modal").classList.add("hide"); }
-window.editarLocal = function (id) {
-  var L = S.locais.find(function (x) { return x.id === id; }) || { id: "", nome: "", endereco: "", seg: 12, min: 7, down: "", up: "", link: "", linktxt: "" };
-  var ef = L.id ? efetivo(L) : { min: L.min, down: L.down, up: L.up };
-  var linkResp = location.origin + location.pathname.replace(/[^\/]*$/, "") + "local.html#" + L.id;
-  modal('<h2>' + (id ? "Editar local" : "Novo local") + '</h2>' +
-    campo("e-nome", "Nome do local", L.nome, 'placeholder="Ex.: Distribuidora Ice Cold"') + campo("e-end", "Endereço / observação", L.endereco) +
-    '<div class="row"><div>' + campo("e-seg", "Tempo do anúncio (segundos)", L.seg, 'type="number" min="3" max="60"') + '</div><div>' + campo("e-min", "Tempo de internet (minutos)", ef.min, 'type="number" min="1" max="600"') + '</div></div>' +
-    '<div class="row"><div>' + campo("e-down", "Velocidade de download por pessoa", ef.down, 'placeholder="Ex.: 5M (vazio = sem limite)"') + '</div><div>' + campo("e-up", "Velocidade de upload por pessoa", ef.up, 'placeholder="Ex.: 2M"') + '</div></div>' +
-    campo("e-link", "Botão depois de liberar (link, opcional)", L.link, 'placeholder="https://wa.me/55..."') + campo("e-linktxt", "Texto do botão", L.linktxt, 'placeholder="Pedir no WhatsApp"') +
-    '<h3 style="margin-top:18px">Responsável do local</h3>' +
-    '<div class="chk" style="margin-top:6px"><label><input type="checkbox" id="e-resp"' + (L.resp ? " checked" : "") + '>Este local tem responsável (ele pode pôr e tirar os próprios anúncios e mudar tempo e velocidade)</label></div>' +
-    '<div id="e-resp-box" class="' + (L.resp ? "" : "hide") + '">' +
-    campo("e-senha", "Senha do responsável (mín. 6 caracteres; deixe vazio para manter a atual)", "", 'type="password" autocomplete="new-password"') +
-    (L.id ? '<p class="muted" style="margin-top:6px">Página do responsável: <a href="' + esc(linkResp) + '" target="_blank" style="color:var(--ac)">' + esc(linkResp) + '</a><br>Código do local: <b>' + esc(L.id) + '</b></p>' : '<p class="muted" style="margin-top:6px">O link e o código aparecem depois de salvar.</p>') +
-    '</div>' +
-    '<div class="acts"><button class="btn" id="e-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="e-del" style="margin-left:auto">Excluir local</button>' : "") + '</div>');
-  $("e-resp").onchange = function () { $("e-resp-box").classList.toggle("hide", !this.checked); };
-  $("e-ok").onclick = async function () {
-    var nome = $("e-nome").value.trim(); if (!nome) { toast("Dê um nome ao local."); return; }
-    var resp = $("e-resp").checked, senha = $("e-senha").value;
-    if (senha && senha.length < 6) { toast("A senha precisa ter pelo menos 6 caracteres."); return; }
-    if (resp && !L.resp && !senha) { toast("Defina uma senha para o responsável."); return; }
-    var down = $("e-down").value.trim().toUpperCase(), up = $("e-up").value.trim().toUpperCase();
-    var vel = /^\d+(\.\d+)?[KM]?$/;
-    if ((down && !vel.test(down)) || (up && !vel.test(up))) { toast("Velocidade deve ser como 5M ou 512K."); return; }
-    if (!!down !== !!up) { toast("Preencha download e upload, ou deixe os dois vazios."); return; }
-    var link = $("e-link").value.trim(); if (link && !/^https?:\/\//.test(link)) { toast("O link precisa começar com https://"); return; }
-    var novo = { id: L.id || (slug(nome) + "-" + Math.random().toString(36).slice(2, 5)), nome: nome, endereco: $("e-end").value.trim(),
-      seg: Math.max(3, Math.min(60, parseInt($("e-seg").value, 10) || 12)), min: Math.max(1, Math.min(600, parseInt($("e-min").value, 10) || 7)),
-      down: down, up: up, link: link, linktxt: $("e-linktxt").value.trim(), resp: resp };
-    var i = S.locais.findIndex(function (x) { return x.id === novo.id; }); if (i >= 0) S.locais[i] = novo; else S.locais.push(novo);
-    this.disabled = true;
-    try {
-      if (resp && (senha || !L.resp)) await porteiro({ acao: "senha", token: S.token, l: novo.id, s: senha });
-      if (!resp && L.resp) await porteiro({ acao: "senha", token: S.token, l: novo.id, s: "" });
-      if (resp) {
-        await carregarDono(); var d = S.dono[novo.id] || { camps: [] };
-        var ef0 = L.id ? efetivo(L) : {};
-        if (ef0.min != novo.min || ef0.down !== novo.down || ef0.up !== novo.up || !S.shas["dados/dono/" + novo.id + ".json"]) {
-          d.min = novo.min; d.down = novo.down; d.up = novo.up; d.camps = d.camps || [];
-          await gravarTexto("dados/dono/" + novo.id + ".json", JSON.stringify(d, null, 1), "painel: responsável " + novo.id);
-        }
-      }
-      await salvarTudo("painel: local " + novo.nome); fechar(); toast("Local salvo."); telaLocais();
-      if (resp && !L.resp) editarLocal(novo.id);
-    } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; }
-  };
-  if (id) $("e-del").onclick = async function () {
-    if (!confirm("Excluir o local \"" + L.nome + "\"? A MikroTik dele deixa de receber atualizações.")) return;
-    S.locais = S.locais.filter(function (x) { return x.id !== id; });
-    try { await salvarTudo("painel: remove local"); await apagar("cfg/" + id + ".txt"); fechar(); telaLocais(); } catch (e) { toast("Erro: " + e.message, 6000); }
-  };
-};
-$("novo-local").onclick = function () { editarLocal(""); };
-
-// ---------- campanhas ----------
-function statusCamp(c) {
-  var h = hoje();
-  if (c.pausada) return ["Pausada", "var(--tx2)"];
-  if (c.inicio && h < c.inicio) return ["Agendada", "var(--warn)"];
-  if (c.fim && h > c.fim) return ["Encerrada", "var(--tx2)"];
-  return ["No ar", "var(--ok)"];
-}
-function nomesLocais(c) { if (c.locais === "todos") return "Todos os locais"; return (c.locais || []).map(function (id) { var L = S.locais.find(function (x) { return x.id === id; }); return L ? L.nome : id; }).join(", ") || "Nenhum local"; }
-function fmtD(s) { return s ? s.split("-").reverse().join("/") : ""; }
-function ehVideo(f) { return /\.mp4$/i.test(f); }
-function miniatura(src, video) { return video ? '<div class="thumb" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--ac);text-align:center">▶<br>vídeo</div>' : '<img class="thumb" loading="lazy" src="' + src + '">'; }
-function arqs(c) { return c.arquivos && c.arquivos.length ? c.arquivos : (c.arquivo ? [c.arquivo] : []); }
-function noAr(c) { var h = hoje(); return !c.pausada && !(c.inicio && h < c.inicio) && !(c.fim && h > c.fim); }
-function slidesHoje(lid) { var n = 0, L = S.locais.find(function (x) { return x.id === lid; }), d = donoDe(L); campsDoLocal(lid).concat(d ? d.camps : []).forEach(function (c) { if (noAr(c)) n += arqs(c).length; }); return n; }
-var filtroLocal = "";
-function cardCamp(c) {
-  var st = statusCamp(c), a = arqs(c);
-  var thumbs = a.slice(0, 3).map(function (f) { return miniatura(rawUrl("dados/img/" + f), ehVideo(f)); }).join("") + (a.length > 3 ? '<span class="muted" style="align-self:center">+' + (a.length - 3) + '</span>' : "");
-  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + thumbs + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-    '<div class="muted">Anunciante: ' + esc(c.cliente || "—") + ' · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + (a.some(ehVideo) ? " (com vídeo)" : "") + (a.some(function (f) { var h = (c.horas || {})[f]; return h && h.de && h.ate; }) ? " · ⏰ com horário" : "") + '</div>' +
-    '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (c.locais === "todos" ? " · em todos os locais" : "") + '</div>' +
-    '<div class="acts"><button class="btn sec" onclick="editarCamp(\'' + c.id + '\')">Editar</button><button class="btn sec" onclick="pausarCamp(\'' + c.id + '\')">' + (c.pausada ? "Retomar" : "Pausar") + '</button><button class="btn sec" onclick="relCamp(\'' + c.id + '\')">Relatório</button></div></div></div>';
-}
-function cardDono(L, c) {
-  var a = arqs(c), st = statusCamp(c), h1 = (c.horas || {})[a[0]];
-  return '<div class="card camp" style="margin-bottom:10px"><div style="display:flex;gap:6px">' + a.slice(0, 3).map(function (f) { return miniatura(rawUrl("dados/img/" + f), ehVideo(f)); }).join("") + '</div><div class="info"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>' + esc(c.nome) + '</b><span class="pill"><span class="dot" style="background:' + st[1] + '"></span>' + st[0] + '</span></div>' +
-    '<div class="muted">Do responsável · ' + a.length + (a.length === 1 ? " mídia" : " mídias") + '</div>' +
-    '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + ' ' + (c.fim ? "até " + fmtD(c.fim) : "· sem data de fim") + (h1 ? " · das " + h1.de + " às " + h1.ate : "") + '</div>' +
-    '<div class="acts"><button class="btn bad" onclick="removerDono(\'' + L.id + '\',\'' + c.id + '\')">Remover</button></div></div></div>';
-}
-window.removerDono = async function (lid, cid) {
-  await carregarDono(); var d = S.dono[lid], c = d && d.camps.find(function (x) { return x.id === cid; }); if (!c) { telaCamps(); return; }
-  if (!confirm('Remover o anúncio "' + c.nome + '" do responsável?')) return;
-  d.camps = d.camps.filter(function (x) { return x.id !== cid; });
-  try {
-    await gravarTexto("dados/dono/" + lid + ".json", JSON.stringify(d, null, 1), "painel: remove anúncio do responsável");
-    await salvarTudo("painel: remove anúncio do responsável");
-    for (var i = 0; i < arqs(c).length; i++) await apagar("dados/img/" + arqs(c)[i]);
-    telaCamps(); toast("Removido.");
-  } catch (e) { toast("Erro: " + e.message, 6000); }
-};
-function telaCamps() {
-  var box = $("camp-lista");
-  if (!S.locais.length) { box.innerHTML = '<div class="card muted">Cadastre um local primeiro, na aba <b>Locais</b>.</div>'; return; }
-  var chips = '<div class="chk" style="margin-bottom:14px"><label style="' + (filtroLocal === "" ? "outline:2px solid var(--ac)" : "") + '" onclick="filtroLocal=\'\';telaCamps()">Todos os locais</label>' +
-    S.locais.map(function (L) { return '<label style="' + (filtroLocal === L.id ? "outline:2px solid var(--ac)" : "") + '" onclick="filtroLocal=\'' + L.id + '\';telaCamps()">' + esc(L.nome) + '</label>'; }).join("") + '</div>';
-  var lista = S.locais.filter(function (L) { return !filtroLocal || L.id === filtroLocal; });
-  box.innerHTML = chips + lista.map(function (L) {
-    var cs = campsDoLocal(L.id).concat(S.camps.filter(function (c) { return c.pausada && (c.locais === "todos" || (c.locais || []).indexOf(L.id) >= 0); }));
-    var n = slidesHoje(L.id);
-    return '<div style="margin:6px 0 22px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h3 style="font-size:18px">' + esc(L.nome) + '</h3>' +
-      '<span class="pill" style="' + (n > 10 ? "border-color:var(--warn);color:var(--warn)" : "") + '">' + n + ' de 10 slides no ar hoje' + (n > 10 ? " · só os 10 primeiros entram" : "") + '</span>' +
-      '<button class="btn" style="margin-left:auto" onclick="editarCamp(\'\',\'' + L.id + '\')">+ Anunciante neste local</button></div>' +
-      (cs.length ? cs.map(cardCamp).join("") : '<div class="card muted">Nenhum anunciante neste local ainda.</div>') +
-      (L.resp ? '<h3 style="font-size:15px;margin:14px 0 8px;color:var(--tx2)">Anúncios do responsável</h3>' + (donoDe(L).camps.length ? donoDe(L).camps.map(function (c) { return cardDono(L, c); }).join("") : '<div class="card muted">O responsável ainda não colocou anúncios.</div>') : "") + '</div>';
-  }).join("");
-}
-function prepararImagem(file) {
-  return new Promise(function (ok, erro) {
-    var img = new Image(), url = URL.createObjectURL(file);
-    img.onload = function () {
-      var W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      var x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
-      var r = Math.min(W / img.width, H / img.height), w = img.width * r, h = img.height * r;
-      x.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
-      var q = 0.85, data;
-      do { data = cv.toDataURL("image/jpeg", q); q -= 0.07; } while (data.length * 0.75 > 380000 && q > 0.4);
-      URL.revokeObjectURL(url); ok(data);
-    };
-    img.onerror = function () { erro(new Error("Imagem inválida: " + file.name)); };
-    img.src = url;
-  });
-}
-function prepararVideo(file) {
-  return new Promise(function (ok, erro) {
-    var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.src = URL.createObjectURL(file);
-    v.onerror = function () { erro(new Error("Não consegui abrir o vídeo " + file.name + ". Use MP4.")); };
-    v.onloadedmetadata = function () {
-      if (v.duration > 10.5) { erro(new Error("O vídeo tem " + Math.round(v.duration) + " s. O máximo é 10 s.")); return; }
-      var tipos = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4"], tipo = null;
-      if (window.MediaRecorder) for (var i = 0; i < tipos.length; i++) if (MediaRecorder.isTypeSupported(tipos[i])) { tipo = tipos[i]; break; }
-      if (!tipo) {
-        if (/mp4/.test(file.type) && file.size <= 1600000) { var fr0 = new FileReader(); fr0.onload = function () { ok({ data: fr0.result, ext: "mp4" }); }; fr0.readAsDataURL(file); return; }
-        erro(new Error("Este navegador não converte vídeo. Use o Chrome atualizado no computador, ou envie um MP4 de até 1,5 MB.")); return;
-      }
-      var W = 540, H = 960, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var x = cv.getContext("2d");
-      var rec = new MediaRecorder(cv.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 900000 }), partes = [];
-      rec.ondataavailable = function (e) { if (e.data.size) partes.push(e.data); };
-      rec.onstop = function () {
-        var blob = new Blob(partes, { type: "video/mp4" }), fr = new FileReader();
-        fr.onload = function () { URL.revokeObjectURL(v.src); ok({ data: fr.result, ext: "mp4", kb: Math.round(blob.size / 1024) }); };
-        fr.readAsDataURL(blob);
-      };
-      function desenha() {
-        x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
-        var r = Math.min(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * r, h = v.videoHeight * r;
-        x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
-        if (!v.ended && !v.paused) requestAnimationFrame(desenha);
-      }
-      v.onended = function () { setTimeout(function () { rec.stop(); }, 100); };
-      rec.start(250); v.play().then(desenha).catch(function (e) { erro(e); });
-    };
-  });
-}
-function prepararMidia(file) {
-  if (/^video\//.test(file.type)) return prepararVideo(file);
-  return prepararImagem(file).then(function (d) { return { data: d, ext: "jpg" }; });
-}
-window.editarCamp = function (id, localPadrao) {
-  var c = S.camps.find(function (x) { return x.id === id; }) || { id: "", nome: "", cliente: "", inicio: hoje(), fim: "", locais: localPadrao ? [localPadrao] : "todos" };
-  var todos = c.locais === "todos";
-  var atuais = arqs(c).slice(), novas = [], horas = JSON.parse(JSON.stringify(c.horas || {}));
-  var chk = S.locais.map(function (L) { return '<label><input type="checkbox" class="e-loc" value="' + L.id + '"' + (todos || (c.locais || []).indexOf(L.id) >= 0 ? " checked" : "") + '>' + esc(L.nome) + '</label>'; }).join("");
-  modal('<h2>' + (id ? "Editar anunciante" : "Novo anunciante") + '</h2>' +
-    campo("c-cli", "Anunciante", c.cliente, 'placeholder="Ex.: Ice Cold Beer"') + campo("c-nome", "Nome da campanha", c.nome, 'placeholder="Ex.: Copão de verão"') +
-    '<div class="row"><div>' + campo("c-ini", "Início", c.inicio, 'type="date"') + '</div><div>' + campo("c-fim", "Fim (vazio = sem fim)", c.fim, 'type="date"') + '</div></div>' +
-    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som. Pode escolher vários de uma vez. Embaixo de cada um você pode definir o horário em que ele aparece (vazio = o dia todo).</label><input type="file" id="c-img" accept="image/*,video/mp4,video/*" multiple><div id="c-conv" class="muted"></div>' +
-    '<div id="c-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>' +
-    '<label>Mostrar em</label><div class="chk"><label><input type="checkbox" id="c-todos"' + (todos ? " checked" : "") + '>Todos os locais (inclusive os novos)</label>' + chk + '</div>' +
-    '<div class="acts"><button class="btn" id="c-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="c-del" style="margin-left:auto">Excluir</button>' : "") + '</div>');
-  function hrs(h, tipo, i) {
-    h = h || {};
-    return '<div style="display:flex;flex-direction:column;gap:2px;margin-top:4px;font-size:11px" class="muted">' +
-      '<span>das <input type="time" data-' + tipo + '="' + i + '" data-k="de" value="' + (h.de || "") + '" style="width:92px;padding:2px 4px;font-size:12px"></span>' +
-      '<span>às <input type="time" data-' + tipo + '="' + i + '" data-k="ate" value="' + (h.ate || "") + '" style="width:92px;padding:2px 4px;font-size:12px;margin-left:5px"></span></div>';
-  }
-  function prev() {
-    var h = atuais.map(function (f, i) { return '<div style="position:relative">' + miniatura(rawUrl("dados/img/" + f), ehVideo(f)) + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-a="' + i + '">×</button>' + hrs(horas[f], "a", i) + '</div>'; }).join("") +
-      novas.map(function (d, i) { return '<div style="position:relative">' + (d.ext === "mp4" ? '<video class="thumb" muted autoplay loop playsinline src="' + d.data + '"></video>' : '<img class="thumb" src="' + d.data + '">') + '<button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button>' + hrs(d.horas, "n", i) + '</div>'; }).join("");
-    $("c-prev").innerHTML = h || '<span class="muted">Nenhuma imagem.</span>';
-    Array.prototype.forEach.call($("c-prev").querySelectorAll("button"), function (b) {
-      b.onclick = function () { if (b.dataset.a != null) atuais.splice(+b.dataset.a, 1); else novas.splice(+b.dataset.n, 1); prev(); };
-    });
-    Array.prototype.forEach.call($("c-prev").querySelectorAll("input[type=time]"), function (x) {
-      x.onchange = function () {
-        var alvo;
-        if (x.dataset.a != null) { var f = atuais[+x.dataset.a]; alvo = horas[f] = horas[f] || {}; }
-        else { var d = novas[+x.dataset.n]; alvo = d.horas = d.horas || {}; }
-        alvo[x.dataset.k] = x.value;
-      };
-    });
-  }
-  prev();
-  $("c-img").onchange = async function () {
-    var fs = Array.prototype.slice.call(this.files); this.value = "";
-    for (var i = 0; i < fs.length; i++) {
-      if (/^video\//.test(fs[i].type)) $("c-conv").textContent = "Convertendo vídeo " + fs[i].name + "... (leva o tempo do vídeo)";
-      try { var m = await prepararMidia(fs[i]); novas.push(m); if (m.kb > 1800) toast("Vídeo ficou com " + m.kb + " KB. Vídeos grandes podem não caber na MikroTik; prefira até 1,5 MB.", 7000); } catch (e) { toast(e.message, 6000); }
-      $("c-conv").textContent = "";
-    }
-    if (atuais.length + novas.length > 10) toast("Atenção: cada local guarda no máximo 10 slides ao mesmo tempo. Use os horários para revezar mais anúncios ao longo do dia.", 6000);
-    prev();
-  };
-  $("c-ok").onclick = async function () {
-    var nome = $("c-nome").value.trim() || $("c-cli").value.trim(); if (!nome) { toast("Preencha o anunciante ou o nome da campanha."); return; }
-    if (!atuais.length && !novas.length) { toast("Escolha pelo menos uma imagem."); return; }
-    var ini = $("c-ini").value, fim = $("c-fim").value; if (ini && fim && fim < ini) { toast("A data de fim é antes do início."); return; }
-    var locs = $("c-todos").checked ? "todos" : Array.prototype.map.call(document.querySelectorAll(".e-loc:checked"), function (x) { return x.value; });
-    if (locs !== "todos" && !locs.length) { toast("Escolha pelo menos um local."); return; }
-    function meia(h) { return h && ((h.de && !h.ate) || (!h.de && h.ate)); }
-    if (atuais.some(function (f) { return meia(horas[f]); }) || novas.some(function (d) { return meia(d.horas); })) { toast("Preencha os dois horários (das / às) ou deixe os dois vazios.", 5000); return; }
-    this.disabled = true; this.textContent = "Enviando...";
-    try {
-      var nid = c.id || idNovo(), lista = atuais.slice();
-      for (var i = 0; i < novas.length; i++) {
-        var arq = nid + "-" + Date.now().toString(36) + i + "." + novas[i].ext;
-        await gravar("dados/img/" + arq, novas[i].data.split(",")[1], "painel: mídia " + nome); lista.push(arq);
-        if (novas[i].horas) horas[arq] = novas[i].horas;
-      }
-      var removidas = arqs(c).filter(function (f) { return lista.indexOf(f) < 0; });
-      var hz = {}; lista.forEach(function (f) { var h = horas[f]; if (h && h.de && h.ate && h.de !== h.ate) hz[f] = { de: h.de, ate: h.ate }; });
-
-      var nova = { id: nid, nome: nome, cliente: $("c-cli").value.trim(), inicio: ini, fim: fim, locais: locs, pausada: !!c.pausada, arquivos: lista, horas: hz, criada: c.criada || hoje() };
-      var k = S.camps.findIndex(function (x) { return x.id === nid; }); if (k >= 0) S.camps[k] = nova; else S.camps.push(nova);
-      await salvarTudo("painel: campanha " + nome);
-      removidas.forEach(function (f) { apagar("dados/img/" + f).catch(function () { }); });
-      fechar(); toast("Anunciante salvo."); telaCamps();
-    } catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; this.textContent = "Salvar"; }
-  };
-  if (id) $("c-del").onclick = async function () {
-    if (!confirm("Excluir \"" + c.nome + "\"? Sai do ar em todos os locais.")) return;
-    S.camps = S.camps.filter(function (x) { return x.id !== id; });
-    try { await salvarTudo("painel: remove campanha"); for (var i = 0; i < arqs(c).length; i++) await apagar("dados/img/" + arqs(c)[i]); fechar(); telaCamps(); } catch (e) { toast("Erro: " + e.message, 6000); }
-  };
-};
-window.pausarCamp = async function (id) {
-  var c = S.camps.find(function (x) { return x.id === id; }); c.pausada = !c.pausada;
-  try { await salvarTudo("painel: " + (c.pausada ? "pausa" : "retoma") + " " + c.nome); telaCamps(); } catch (e) { toast("Erro: " + e.message, 6000); }
-};
-window.relCamp = function (id) { abrir("relatorios"); $("r-camp").value = id; montarRel(); };
-
-
-// ---------- relatórios ----------
-function telaRel() {
-  if (!$("r-de").value) { var d = new Date(Date.now() - 29 * 864e5); $("r-de").value = d.toISOString().slice(0, 10); $("r-ate").value = hoje(); }
-  $("r-local").innerHTML = '<option value="">Todos os locais</option>' + S.locais.map(function (L) { return '<option value="' + L.id + '">' + esc(L.nome) + "</option>"; }).join("");
-  var cv = $("r-camp").value;
-  $("r-camp").innerHTML = '<option value="">Todos os anunciantes</option>' + S.camps.map(function (c) { return '<option value="' + c.id + '">' + esc((c.cliente ? c.cliente + " · " : "") + c.nome) + "</option>"; }).join("");
-  $("r-camp").value = cv;
-  montarRel();
-}
-function diaKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-async function montarRel(forcar) {
-  var box = $("r-corpo");
-  if (!S.sistema.csv) { box.innerHTML = '<div class="card muted">Configure a planilha de visualizações em <b>Configurações</b>.</div>'; return; }
-  box.innerHTML = '<div class="card muted">Carregando...</div>';
-  try { await carregarStats(forcar); } catch (e) { box.innerHTML = '<div class="card" style="color:var(--bad)">Não consegui ler a planilha: ' + esc(e.message) + "</div>"; return; }
-  var de = $("r-de").value, ate = $("r-ate").value, lf = $("r-local").value, cf = $("r-camp").value;
-  var camp = S.camps.find(function (c) { return c.id === cf; });
-  var porDia = {}, porLocal = {}, uniDiaLocal = {}, total = 0;
-  S.stats.forEach(function (r) {
-    var k = diaKey(r.t); if ((de && k < de) || (ate && k > ate)) return; if (lf && r.local !== lf) return;
-    if (cf && !(camp && arqs(camp).some(function (f) { return r.raw.indexOf(f.replace(/\.jpg$/, "")) >= 0; }))) return;
-    total += r.v; porDia[k] = (porDia[k] || 0) + r.v; porLocal[r.local] = (porLocal[r.local] || 0) + r.v;
-    var ku = k + "|" + r.local; uniDiaLocal[ku] = Math.max(uniDiaLocal[ku] || 0, r.u);
-  });
-  var unicos = 0; Object.keys(uniDiaLocal).forEach(function (k) { unicos += uniDiaLocal[k]; });
-  var dias = []; for (var d = new Date(de + "T12:00:00"); diaKey(d) <= ate; d = new Date(d.getTime() + 864e5)) dias.push(diaKey(d));
-  var max = Math.max.apply(null, dias.map(function (k) { return porDia[k] || 0; }).concat([1]));
-  var media = dias.length ? Math.round(total / dias.length) : 0;
-  var nomeL = function (id) { var L = S.locais.find(function (x) { return x.id === id; }); return L ? L.nome : id; };
-  var titulo = camp ? (camp.cliente ? camp.cliente + " · " : "") + camp.nome : "Todos os anunciantes";
-  box.innerHTML = '<div class="card"><h3>' + esc(titulo) + '</h3><p class="muted">' + fmtD(de) + " a " + fmtD(ate) + (lf ? " · " + esc(nomeL(lf)) : "") + '</p></div>' +
-    '<div class="tiles"><div class="tile"><b>' + total.toLocaleString("pt-BR") + '</b><span>visualizações</span></div><div class="tile"><b>' + unicos.toLocaleString("pt-BR") + '</b><span>aparelhos únicos (soma diária)</span></div><div class="tile"><b>' + media.toLocaleString("pt-BR") + '</b><span>média por dia</span></div><div class="tile"><b>' + Object.keys(porLocal).length + '</b><span>locais com exibição</span></div></div>' +
-    '<div class="card"><h3 style="margin-bottom:12px">Visualizações por dia</h3><div class="chart" id="r-chart">' + dias.map(function (k, i) {
-      var v = porDia[k] || 0, step = Math.ceil(dias.length / 8);
-      return '<div class="b" data-k="' + k + '" data-v="' + v + '" style="height:' + (v / max * 100) + '%">' + (i % step === 0 ? '<span class="lbl">' + fmtD(k).slice(0, 5) + "</span>" : "") + "</div>";
-    }).join("") + '</div></div>' +
-    '<div class="card"><h3>Por local</h3><table><tr><th>Local</th><th class="n">Visualizações</th></tr>' +
-    (Object.keys(porLocal).length ? Object.keys(porLocal).sort(function (a, b) { return porLocal[b] - porLocal[a]; }).map(function (id) { return "<tr><td>" + esc(nomeL(id)) + '</td><td class="n">' + porLocal[id].toLocaleString("pt-BR") + "</td></tr>"; }).join("") : '<tr><td colspan="2" class="muted">Sem dados no período.</td></tr>') + '</table>' +
-    '<div class="acts"><button class="btn sec" onclick="window.print()">Imprimir / salvar PDF</button><button class="btn sec" id="r-csv">Baixar tabela (CSV)</button></div></div>';
-  Array.prototype.forEach.call(document.querySelectorAll("#r-chart .b"), function (b) {
-    b.onmousemove = function (e) { var t = $("tip"); t.style.display = "block"; t.style.left = (e.clientX + 12) + "px"; t.style.top = (e.clientY - 30) + "px"; t.innerHTML = fmtD(b.dataset.k) + ": <b>" + Number(b.dataset.v).toLocaleString("pt-BR") + "</b> visualizações"; };
-    b.onmouseleave = function () { $("tip").style.display = "none"; };
-  });
-  $("r-csv").onclick = function () {
-    var linhas = ["dia;visualizacoes"].concat(dias.map(function (k) { return k + ";" + (porDia[k] || 0); }));
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([linhas.join("\n")], { type: "text/csv" })); a.download = "relatorio.csv"; a.click();
-  };
-}
-["r-de", "r-ate", "r-local", "r-camp"].forEach(function (id) { $(id).onchange = function () { montarRel(); }; });
-$("r-atual").onclick = function () { montarRel(true); };
-
-// ---------- configurações ----------
-function telaConfig() {
-  var s = S.sistema, c = s.campos || {};
-  $("c-reg").href = (s.reg && s.reg.planilha) || PADRAO.reg.planilha;
-  $("c-form").value = s.form || ""; $("c-csv").value = s.csv || ""; $("c-aovivo").value = s.aovivo || ""; $("c-chave").value = s.chave || "";
-  $("c-f-local").value = c.local || ""; $("c-f-views").value = c.views || ""; $("c-f-uni").value = c.uni || "";
-  $("c-f-camp").value = c.camp || ""; $("c-f-up").value = c.up || ""; $("c-f-ver").value = c.ver || ""; $("c-f-con").value = c.con || ""; $("c-f-nav").value = c.nav || "";
-}
-$("c-salvar").onclick = async function () {
-  var f = $("c-form").value.trim().replace(/\/viewform.*$/, "/formResponse");
-  S.sistema.form = f; S.sistema.csv = $("c-csv").value.trim(); S.sistema.aovivo = $("c-aovivo").value.trim(); S.sistema.chave = $("c-chave").value.trim();
-  S.sistema.campos = { local: $("c-f-local").value.trim(), views: $("c-f-views").value.trim(), uni: $("c-f-uni").value.trim(), camp: $("c-f-camp").value.trim(), up: $("c-f-up").value.trim(), ver: $("c-f-ver").value.trim(), con: $("c-f-con").value.trim(), nav: $("c-f-nav").value.trim() };
-  this.disabled = true;
-  try { await gravarTexto("dados/sistema.json", JSON.stringify(S.sistema, null, 1), "painel: configurações"); S.stats = null; toast("Configurações salvas. Gere de novo o script das MikroTiks que já estavam instaladas."); } catch (e) { toast("Erro: " + e.message, 6000); }
-  this.disabled = false;
-};
-$("c-portal").onclick = async function () { this.disabled = true; try { await publicarPortal(); toast("Portal republicado."); } catch (e) { toast("Erro: " + e.message, 6000); } this.disabled = false; };
-$("c-sair").onclick = function () { if (confirm("Apagar o token deste navegador?")) { ls("pw_token", null); location.reload(); } };
-
-// ---------- instalação ----------
-function rosEsc(s) { return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\$/g, "\\$").replace(/\?/g, "\\3F").replace(/\r?\n/g, "\\r\\n"); }
-window.instalar = async function (id) {
-  var L = S.locais.find(function (x) { return x.id === id; });
-  var s = S.sistema, c = s.campos || {};
-  var sync = await (await fetch("modelo/sync.rsc", { cache: "no-store" })).text();
-  var onl = await (await fetch("modelo/onlogin.rsc", { cache: "no-store" })).text();
-  var onx = await (await fetch("modelo/onlogout.rsc", { cache: "no-store" })).text();
-  var g = s.reg || PADRAO.reg;
-  var reg = (await (await fetch("modelo/registro.rsc", { cache: "no-store" })).text()).replace(/\{\{(\w+)\}\}/g, function (m, k) { return k === "FORM" ? g.form : k === "LOCAL" ? L.id : k.indexOf("E_") === 0 ? (g.e[k.slice(2).toLowerCase()] || "") : ""; });
-  var viv = s.aovivo ? (await (await fetch("modelo/aovivo.rsc", { cache: "no-store" })).text()).replace("{{AOVIVO}}", s.aovivo).replace("{{LOCAL}}", L.id).replace("{{CHAVE}}", s.chave || "") : "";
-  var rep = { LOCAL: L.id, BASE: "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/", FORM: s.form || "", F_LOCAL: c.local || "", F_VIEWS: c.views || "", F_UNI: c.uni || "", F_CAMP: c.camp || "", F_UP: c.up || "", F_VER: c.ver || "", F_CON: c.con || "", F_NAV: c.nav || "" };
-  sync = sync.replace(/\{\{(\w+)\}\}/g, function (m, k) { return rep[k] != null ? rep[k] : ""; });
-  var rsc = [
-    "# Wi-Fi com anuncio - instalacao do local: " + L.nome,
-    "# Requer MikroTik com configuracao padrao (bridge 192.168.88.1) e RouterOS 6.",
-    "/system clock set time-zone-name=America/Sao_Paulo",
-    "/system ntp client set enabled=yes server-dns-names=a.st1.ntp.br,b.st1.ntp.br",
-    "/ip dns set allow-remote-requests=yes",
-    ":do { /ip firewall filter disable [find action=fasttrack-connection] } on-error={}",
-    ":if ([:len [/ip hotspot user profile find name=anuncio]] = 0) do={ /ip hotspot user profile add name=anuncio }",
-    '/ip hotspot user profile set [find name=anuncio] session-timeout=' + L.min + 'm idle-timeout=none keepalive-timeout=2m shared-users=unlimited add-mac-cookie=no on-login="' + rosEsc(onl) + '" on-logout="' + rosEsc(onx) + '"',
-    ":if ([:len [/ip hotspot profile find name=hsprof-wifi]] = 0) do={ /ip hotspot profile add name=hsprof-wifi }",
-    "/ip hotspot profile set [find name=hsprof-wifi] hotspot-address=192.168.88.1 dns-name=login.wifi html-directory=flash/wifi login-by=http-pap use-radius=no",
-    ":foreach h in=[/ip hotspot find interface=bridge] do={ /ip hotspot set $h profile=hsprof-wifi }",
-    ":if ([:len [/ip hotspot find interface=bridge]] = 0) do={ /ip hotspot add name=hs-wifi interface=bridge address-pool=none profile=hsprof-wifi addresses-per-mac=2 disabled=no }",
-    ":if ([:len [/ip hotspot user find name=cliente]] = 0) do={ /ip hotspot user add name=cliente profile=anuncio }",
-    "/ip hotspot user set [find name=cliente] password=wifi2026 profile=anuncio",
-    "/system script remove [find name=wifi-sync]",
-    '/system script add name=wifi-sync policy=read,write,test,policy,ftp source="' + rosEsc(sync) + '"',
-    "/system scheduler remove [find name=wifi-sync]",
-    '/system scheduler add name=wifi-sync interval=2m start-time=startup on-event="/system script run wifi-sync"',
-    "/system script remove [find name=wifi-aovivo]",
-    "/system scheduler remove [find name=wifi-aovivo]",
-    viv ? '/system script add name=wifi-aovivo policy=read,write,test source="' + rosEsc(viv) + '"' : "",
-    viv ? '/system scheduler add name=wifi-aovivo interval=30s start-time=startup on-event="/system script run wifi-aovivo"' : "",
-    "/system script remove [find name=wifi-registro]",
-    "/system scheduler remove [find name=wifi-registro]",
-    '/system script add name=wifi-registro policy=read,write,test source="' + rosEsc(reg) + '"',
-    '/system scheduler add name=wifi-registro interval=1m start-time=startup on-event="/system script run wifi-registro"',
-    ":delay 2s",
-    "/system script run wifi-sync",
-    ':put "Instalacao concluida: ' + L.id + '"'
-  ].join("\r\n") + "\r\n";
-  var url = URL.createObjectURL(new Blob([rsc], { type: "text/plain" }));
-  modal('<h2>Instalar em: ' + esc(L.nome) + '</h2><p class="sub">Funciona numa MikroTik com a configuração de fábrica (porta 1 = internet, demais portas = Wi-Fi/rede).</p>' +
-    '<ol class="passos"><li>Baixe o arquivo: <a class="btn" style="margin-left:6px" download="wifi-' + L.id + '.rsc" href="' + url + '">Baixar wifi-' + esc(L.id) + '.rsc</a></li>' +
-    '<li>Abra o <b>WinBox</b>, conecte na MikroTik e vá em <b>Files</b>. Clique em <b>Upload</b> e envie o arquivo.</li>' +
-    '<li>Abra <b>New Terminal</b> e digite:<pre>/import file-name=wifi-' + esc(L.id) + '.rsc</pre></li>' +
-    '<li>Ligue o roteador/AP de Wi-Fi (em modo AP, DHCP desligado) numa porta de 2 a 5.</li>' +
-    '<li>Em poucos minutos o local aparece como <b>Online</b> aqui no painel.</li></ol>' +
-    (s.form ? "" : '<p style="color:var(--warn)">Atenção: a coleta de visualizações ainda não foi configurada. A MikroTik vai funcionar, mas sem relatório. Configure em Configurações e baixe o script de novo.</p>') +
-    '<div class="acts"><button class="btn sec" onclick="fechar()">Fechar</button></div>');
-};
-
-// ---------- início ----------
-$("modal").onclick = function (e) { if (e.target === this) fechar(); };
-Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) { b.onclick = function () { abrir(b.dataset.p); }; });
-async function entrar(repo, token) {
-  S.repo = repo; S.token = token;
-  try {
-    var r = await fetch("https://api.github.com/repos/" + repo, { headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" } });
-    if (!r.ok) throw new Error(r.status === 401 ? "Token inválido." : r.status === 404 ? "Repositório não encontrado para este token." : "Erro " + r.status);
-    var j = await r.json(); S.branch = j.default_branch || "main";
-    if (j.permissions && !j.permissions.push) throw new Error("O token não tem permissão de escrita (Contents: Read and write).");
-    await carregar();
-    ls("pw_repo", repo); ls("pw_token", token);
-    $("p-login").classList.add("hide"); $("nav").classList.remove("hide"); abrir("locais");
-  } catch (e) { $("l-erro").textContent = e.message; $("p-login").classList.remove("hide"); }
-}
-$("l-entrar").onclick = function () { var t = $("l-token").value.trim(), r = $("l-repo").value.trim(); if (!t || !r) { $("l-erro").textContent = "Preencha o repositório e o token."; return; } entrar(r, t); };
-(function () { var t = ls("pw_token"), r = ls("pw_repo"); if (r) $("l-repo").value = r; if (t && r) { $("p-login").classList.add("hide"); entrar(r, t); } })();
+var WA = "5561998507576";
+var msg = { wa: "Olá! Quero anunciar na Cinemídia.", wa2: "Olá! Tenho um estabelecimento e quero ser parceiro da Cinemídia.", wa3: "Olá! Quero saber mais sobre a Cinemídia." };
+for (var k in msg) document.getElementById(k).href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg[k]);
+document.getElementById("ano").textContent = new Date().getFullYear();
 </script>
 </body>
 </html>
