@@ -108,6 +108,11 @@ input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(242,10
   <button id="inst-ok">Instalar</button>
  </div>
 
+ <a class="inst hide" id="apk" href="/download/cinemidia.apk" download style="text-decoration:none;color:inherit">
+  <img src="/img/icone-192.png" alt="">
+  <div><b>Baixar app para Android</b><span>Arquivo de 1,4 MB. Depois de baixar, toque nele para instalar.</span></div>
+  <span style="background:var(--grad);color:#fff;border-radius:11px;padding:10px 14px;font:700 14px system-ui,sans-serif">Baixar</span>
+ </a>
  <p class="rod">Cinemídia · <a href="/">cinemidia.com</a></p>
 </div>
 
@@ -205,6 +210,7 @@ if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
   $("inst-txt").innerHTML = 'No Safari, toque em <b style="display:inline">Compartilhar</b> e depois em <b style="display:inline">Adicionar à Tela de Início</b>.';
 }
 $("inst-ok").onclick = async function () { if (!pedido) return; pedido.prompt(); await pedido.userChoice; pedido = null; $("inst").classList.add("hide"); };
+if (/android/i.test(navigator.userAgent) && !standalone && !/^android-app:/.test(document.referrer)) $("apk").classList.remove("hide");
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () { });
 </script>
 </body>
