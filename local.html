@@ -2,83 +2,144 @@
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Cinemídia · Meu estabelecimento</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/img/tv.svg"><link rel="alternate icon" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cinemídia">
 <style>
-:root{--bg:#0f0f10;--s1:#18181b;--s2:#222226;--line:#2e2e33;--tx:#efefef;--tx2:#a1a1aa;--ac:#ffc21a;--ac2:#1a1200;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--series:#d28e05}
+:root{--bg:#f4f6f9;--s1:#ffffff;--s2:#f1f3f7;--line:#e3e7ee;--tx:#0b1d2e;--tx2:#5d6b7c;--ac:#f26b2a;--ac2:#ffffff;--grad:linear-gradient(135deg,#fba43a 0%,#f26b2a 55%,#d2343f 100%);--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--series:#f26b2a;--sh:0 1px 2px rgba(11,29,46,.05),0 6px 20px rgba(11,29,46,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--s1);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header h1{font-size:18px}header h1 span{color:var(--ac)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--tx2);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
-nav button.on{background:var(--s2);color:var(--tx);border-color:var(--line)}
-#sync{margin-left:auto;font-size:13px;color:var(--tx2)}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);min-width:0}
+.marca img{width:38px;height:38px;flex:none}
+.marca b{display:block;font-size:17px;line-height:1.1;letter-spacing:-.2px}
+.marca small{display:block;font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+nav{display:flex;gap:4px;margin-left:12px}
+nav button{display:flex;align-items:center;gap:7px;background:none;border:0;color:var(--tx2);padding:9px 14px;border-radius:11px;cursor:pointer;font:600 14px system-ui,sans-serif}
+nav button svg{width:19px;height:19px;flex:none}
+nav button:hover{background:var(--s2);color:var(--tx)}
+nav button.on{background:#fff1e8;color:var(--ac)}
+#sync{margin-left:auto;font-size:13px;color:var(--tx2);white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
-h2{font-size:20px;margin-bottom:4px}.sub{color:var(--tx2);margin-bottom:18px}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:22px;letter-spacing:-.3px;margin-bottom:4px}h3{font-size:16px}
+.sub{color:var(--tx2);margin-bottom:16px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-label{display:block;font-size:13px;color:var(--tx2);margin:10px 0 4px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 10px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+label{display:block;font-size:13px;font-weight:600;color:var(--tx);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(242,107,42,.14)}
+input[type=file]{padding:10px;background:var(--s2);border-style:dashed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:var(--ac2);border:0;border-radius:9px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--line)}.btn.bad{background:none;color:var(--bad);border:1px solid #5b2323}
-.btn:disabled{opacity:.5;cursor:wait}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--grad);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:700 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 4px 12px rgba(242,107,42,.25)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:#fff;color:var(--tx);border:1.5px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:#c9d0db}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid #f6caca;box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--tx2);font-weight:500;border-bottom:1px solid var(--line);padding:8px 6px}
+th{text-align:left;color:var(--tx2);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}
 td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
 .dot{width:8px;height:8px;border-radius:50%}
-.thumb{width:54px;height:96px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
+.thumb{width:54px;height:96px;object-fit:cover;border-radius:8px;background:#0b1d2e;border:1px solid var(--line)}
 .camp{display:flex;gap:14px;align-items:flex-start}
-.camp .info{flex:1}.muted{color:var(--tx2);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
-.tile b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
+.camp .info{flex:1;min-width:0}.muted{color:var(--tx2);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.tile b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
 .chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px;border-bottom:1px solid var(--line)}
 .chart .b{flex:1;background:var(--series);border-radius:4px 4px 0 0;min-height:1px;position:relative}
-.chart .b:hover{filter:brightness(1.25)}
+.chart .b:hover{filter:brightness(1.1)}
 .chart .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tx2);white-space:nowrap}
-#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--ac);padding:12px 16px;border-radius:10px;z-index:30;max-width:360px}
-.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:6px;margin:0;background:var(--s2);padding:6px 10px;border-radius:8px;color:var(--tx);cursor:pointer}
-.chk input{width:auto}
+#tip{position:fixed;pointer-events:none;background:var(--tx);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--tx);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;max-width:min(92vw,420px);box-shadow:0 10px 30px rgba(11,29,46,.25);font-weight:500}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:8px;margin:0;background:var(--s2);border:1.5px solid var(--line);padding:9px 12px;border-radius:12px;color:var(--tx);cursor:pointer;font-weight:500}
+.chk label:has(input:checked){border-color:var(--ac);background:#fff4ec}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
 .hide{display:none!important}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
+pre{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
 ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
-@media print{header,nav,.noprint,.acts{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff}.chart .b{background:#c47f00}}
+#modal{background:rgba(11,29,46,.45)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#modal .card{border-radius:22px;box-shadow:0 20px 60px rgba(11,29,46,.25)}
+details.ajuda{background:#fff7f1;border:1px solid #ffe1cc;border-radius:16px;padding:0 16px;margin-bottom:16px;color:#5e3417}
+details.ajuda summary{cursor:pointer;padding:12px 0;font-weight:700;color:#b04710;list-style:none;display:flex;align-items:center;gap:8px}
+details.ajuda summary::-webkit-details-marker{display:none}
+details.ajuda summary::before{content:"?";width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+details.ajuda summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+details.ajuda[open] summary::after{transform:rotate(180deg)}
+details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
+.vazio{text-align:center;padding:26px 16px;color:var(--tx2)}
+.vazio .ico{font-size:34px;display:block;margin-bottom:6px}
+@media (max-width:760px){
+ header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+ nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+ nav button{flex-direction:column;gap:3px;padding:6px 4px;font-size:11px;flex:1;border-radius:10px;min-width:0}
+ nav button svg{width:23px;height:23px}
+ nav button.on{background:none}
+ nav button.on svg{filter:drop-shadow(0 2px 4px rgba(242,107,42,.35))}
+ main{padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+ h2{font-size:20px}
+ .card{padding:15px;border-radius:16px}
+ .tile{padding:13px}.tile b{font-size:25px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #modal{padding:14px 8px!important}
+ .acts .btn{flex:1 1 auto}
+}
+@media print{header,nav,.noprint,.acts,details.ajuda{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff;box-shadow:none}.chart .b{background:#c4571f}}
 
-.lock{font-size:11px;color:var(--tx2)}
+.lock{font-size:11px;color:var(--tx2);font-weight:500}
 .midias{display:flex;gap:8px;flex-wrap:wrap}
+.passo{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-size:15px}
+.passo span{width:26px;height:26px;border-radius:50%;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+.passo small{color:var(--tx2);font-weight:400}
+.escolher{display:block;text-align:center;border:2px dashed #f6b48f;background:#fff7f1;border-radius:16px;padding:20px 14px;cursor:pointer;font-size:16px;font-weight:700;color:#b04710;margin:0}
+.escolher small{display:block;font-weight:400;color:var(--tx2);font-size:13px;margin-top:4px}
+.escolher:hover{background:#fff1e6}
+.hero{background:var(--grad);color:#fff;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 24px rgba(242,107,42,.25)}
+.hero h2{color:#fff}.hero p{opacity:.92;font-size:14px;margin-top:2px}
+.hero .btn{background:#fff;color:#c2410c;box-shadow:none;margin-top:12px}
+.cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cab .btn{margin-left:auto}
+.lista-conta a,.lista-conta button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;font:600 15px system-ui,sans-serif;color:var(--tx);text-decoration:none;cursor:pointer}
+.lista-conta a:last-child,.lista-conta button:last-child{border-bottom:0}
+.lista-conta .i{width:36px;height:36px;border-radius:10px;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.lista-conta small{display:block;font-weight:400;color:var(--tx2);font-size:13px}
 </style>
 </head>
 <body>
 <header>
- <h1>Wi-Fi <span id="t-nome">do meu local</span></h1>
+ <a class="marca" href="/app/"><img src="/img/tv.svg" alt=""><span><b>Cinemídia</b><small id="t-nome">Meu estabelecimento</small></span></a>
+ <nav id="nav" class="hide">
+  <button data-a="tv" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/><path d="M10.5 10v4l3.5-2z"/></svg><span>Minha TV</span></button>
+  <button data-a="wifi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M2 9a15 15 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg><span>Wi-Fi</span></button>
+  <button data-a="conta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Conta</span></button>
+ </nav>
  <span id="sync"></span>
- <button class="btn sec hide" id="sair">Sair</button>
 </header>
 <main>
-<section id="p-login" class="card" style="max-width:420px;margin:40px auto">
- <h2>Entrar</h2><p class="sub">Use o código do local e a senha que você recebeu.</p>
- <label>Código do local</label><input id="l-cod" autocomplete="username" autocapitalize="off">
- <label>Senha</label><input id="l-senha" type="password" autocomplete="current-password">
- <div class="acts"><button class="btn" id="l-ok">Entrar</button></div>
+<section id="p-login" class="card" style="max-width:420px;margin:40px auto;text-align:center">
+ <img src="/img/logo.svg" alt="Cinemídia" style="width:180px;margin:6px auto 14px;display:block">
+ <p class="sub" id="l-msg">Abrindo...</p>
+ <div class="acts hide" id="l-acts" style="justify-content:center"><button class="btn sec" id="l-tentar">Tentar de novo</button><a class="btn" href="/app/">Ir para a tela de entrada</a></div>
 </section>
 <section id="p-app" class="hide">
-<div id="area-wifi">
- <h2 style="margin-bottom:10px">📶 Wi-Fi</h2>
+<div id="area-wifi" class="hide">
+ <h2>Wi-Fi dos clientes</h2><p class="sub">Quem conecta no Wi-Fi vê um anúncio antes de navegar.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>O cliente conecta no Wi-Fi e aparece uma tela com anúncios.</li><li>Depois do anúncio, a internet libera pelo tempo que você escolher.</li><li>Em <b>Meus anúncios</b> você coloca imagens em pé (1080×1920) da sua loja. Os anúncios da rede têm prioridade; os seus completam até 10.</li><li>As mudanças chegam no equipamento em até 5 minutos.</li></ol></details>
  <div class="tiles">
   <div class="tile"><b id="v-con">—</b><span>aparelhos conectados agora</span></div>
   <div class="tile"><b id="v-nav">—</b><span>navegando (já viram o anúncio)</span></div>
   <div class="tile"><b id="v-slides">—</b><span>slides no ar (máx. 10)</span></div>
  </div>
  <div class="card">
-  <h2>Internet dos clientes</h2>
+  <h3>Internet dos clientes</h3>
   <div class="row">
    <div><label>Tempo de internet (minutos)</label><input id="c-min" type="number" min="1" max="600"></div>
    <div><label>Velocidade de download por pessoa</label><input id="c-down" placeholder="Ex.: 5M (vazio = sem limite)"></div>
@@ -88,29 +149,38 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
   <p class="muted" style="margin-top:8px">As mudanças chegam no equipamento em até uns 5 minutos.</p>
  </div>
  <div class="card">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Meus anúncios</h2><button class="btn" id="novo" style="margin-left:auto">+ Adicionar anúncio</button></div>
+  <div class="cab"><h3>Meus anúncios</h3><button class="btn" id="novo">+ Adicionar anúncio</button></div>
   <div id="meus" style="margin-top:12px"></div>
  </div>
  <div class="card">
-  <h2>Anúncios da rede <span class="lock">🔒 fixos, não podem ser alterados aqui</span></h2>
+  <h3>Anúncios da rede <span class="lock">🔒 fixos</span></h3>
   <p class="muted" style="margin-bottom:10px">Eles têm prioridade: os seus completam as vagas até 10 slides.</p>
   <div id="rede"></div>
  </div>
 </div>
-<div id="area-tv" class="hide" style="margin-top:26px">
- <h2 style="margin-bottom:10px">📺 TV</h2>
+<div id="area-tv" class="hide">
+ <div class="hero"><h2>Sua TV</h2><p>Mande vídeos e fotos para a TV do seu estabelecimento. Ela atualiza sozinha em até 2 minutos.</p><button class="btn" id="novo-tv2">+ Colocar vídeo ou foto na TV</button></div>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Toque em <b>+ Colocar vídeo ou foto na TV</b>.</li><li>Escolha os arquivos: vídeo MP4 ou fotos (a TV é deitada, então fotos deitadas ficam melhores).</li><li>Dê um nome e, se quiser, escolha as datas e o horário em que passa.</li><li>Toque em <b>Publicar na TV</b>. Para tirar, é só tocar em <b>Remover</b>.</li></ol></details>
  <div class="tiles">
-  <div class="tile"><b id="v-tv">—</b><span>situação da TV</span></div>
+  <div class="tile"><b id="v-tv">—</b><span>situação da TV agora</span></div>
   <div class="tile"><b id="v-tvn">—</b><span>mídias na programação</span></div>
  </div>
  <div class="card">
-  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>Meus vídeos e imagens na TV</h2><button class="btn" id="novo-tv" style="margin-left:auto">+ Adicionar na TV</button></div>
-  <p class="muted" style="margin-top:4px">A TV confere a cada 2 minutos, baixa o que é novo e apaga o que foi removido.</p>
+  <div class="cab"><h3>O que eu coloquei</h3><button class="btn sec" id="novo-tv">+ Adicionar</button></div>
   <div id="meus-tv" style="margin-top:12px"></div>
  </div>
  <div class="card">
-  <h2>Da rede na TV <span class="lock">🔒 fixos, não podem ser alterados aqui</span></h2>
+  <h3>Da Cinemídia <span class="lock">🔒 fixos, passam junto com os seus</span></h3>
   <div id="rede-tv" style="margin-top:10px"></div>
+ </div>
+</div>
+<div id="area-conta" class="hide">
+ <h2>Conta</h2><p class="sub" id="c-info"></p>
+ <div class="card lista-conta">
+  <button id="c-inst" class="hide"><span class="i">📲</span><span>Instalar o app no celular<small>Fica na tela inicial, como um aplicativo</small></span></button>
+  <div id="c-ios" class="hide" style="padding:14px 2px;border-bottom:1px solid var(--line)"><b>Instalar no iPhone:</b> <span class="muted">no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.</span></div>
+  <a href="https://wa.me/5561998507576?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20app%20Cinem%C3%ADdia." target="_blank" rel="noopener"><span class="i">💬</span><span>Falar com a Cinemídia<small>Dúvidas, ajuda ou mudar a senha</small></span></a>
+  <button id="sair"><span class="i">🚪</span><span style="color:var(--bad)">Sair<small>Desconectar deste aparelho</small></span></button>
  </div>
 </div>
 </section>
@@ -125,6 +195,7 @@ var ID = { l: "", s: "" }, D = null, timer = null;
 var $ = function (id) { return document.getElementById(id); };
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function toast(msg, ms) { var t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3500); }
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
 function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 function modal(html) { $("modal-c").innerHTML = html; $("modal").classList.remove("hide"); }
 function fechar() { $("modal").classList.add("hide"); }
@@ -145,10 +216,13 @@ async function chamar(q) {
 async function entrar() {
   $("sync").textContent = "Carregando...";
   D = await chamar({ acao: "entrar" });
-  $("p-login").classList.add("hide"); $("p-app").classList.remove("hide"); $("sair").classList.remove("hide");
-  $("t-nome").textContent = D.local.nome;
+  $("p-login").classList.add("hide"); $("p-app").classList.remove("hide"); $("nav").classList.remove("hide");
+  $("t-nome").textContent = D.local.nome; ls("wn", D.local.nome);
+  $("c-info").innerHTML = "<b>" + esc(D.local.nome) + "</b> · código <b>" + esc(D.local.id) + "</b>";
   $("c-min").value = D.local.min; $("c-down").value = D.local.down || ""; $("c-up").value = D.local.up || "";
-  $("area-wifi").classList.toggle("hide", D.local.wifi === false); $("area-tv").classList.toggle("hide", !D.tv);
+  temA = { tv: !!D.tv, wifi: D.local.wifi !== false, conta: true };
+  document.querySelector('#nav [data-a="tv"]').classList.toggle("hide", !temA.tv); document.querySelector('#nav [data-a="wifi"]').classList.toggle("hide", !temA.wifi);
+  if (!aba || !temA[aba]) mostrar(temA.tv ? "tv" : temA.wifi ? "wifi" : "conta"); else mostrar(aba);
   desenhar(); $("sync").textContent = "";
   if (!timer) timer = setInterval(vivo, 15000);
 }
@@ -177,7 +251,7 @@ function desenharTV() {
       '<div class="muted">' + (c.inicio ? "De " + fmtD(c.inicio) : "Sem início") + " " + (c.fim ? "até " + fmtD(c.fim) : "· sem fim") + (c.de && c.ate ? " · das " + c.de + " às " + c.ate : "") + (noAr(c) ? "" : " · fora do período") + '</div>' +
       (c.trancado ? "" : '<div class="acts"><button class="btn bad" onclick="removerTV(\'' + c.id + '\')">Remover</button></div>') + '</div></div>';
   }
-  $("meus-tv").innerHTML = D.meusTV.length ? D.meusTV.map(card).join("") : '<p class="muted">Você ainda não colocou nada na TV.</p>';
+  $("meus-tv").innerHTML = D.meusTV.length ? D.meusTV.map(card).join("") : '<div class="vazio"><span class="ico">🎬</span>Você ainda não colocou nada na TV.<br>Toque em <b>+ Adicionar</b> para mandar o primeiro vídeo ou foto.</div>';
   $("rede-tv").innerHTML = D.redeTV.length ? D.redeTV.map(card).join("") : '<p class="muted">Nada da rede nesta TV.</p>';
 }
 function enviarTV(chave, blob, tipo, prog) {
@@ -207,12 +281,15 @@ window.removerTV = async function (id) {
 };
 function novoTV() {
   var novas = [];
-  modal('<h2>Adicionar na TV</h2>' +
-    '<label>Nome</label><input id="tv-nome" placeholder="Ex.: Promoção de sexta">' +
-    '<div class="row"><div><label>Início</label><input id="tv-ini" type="date" value="' + hoje() + '"></div><div><label>Fim (vazio = sem fim)</label><input id="tv-fim" type="date"></div></div>' +
-    '<div class="row"><div><label>Passar das (opcional)</label><input id="tv-de" type="time"></div><div><label>até as</label><input id="tv-ate" type="time"></div></div>' +
-    '<label>Vídeos (MP4, até 250 MB) e imagens. A TV é horizontal (1920×1080).</label><input type="file" id="tv-arq" accept="video/mp4,image/*" multiple>' +
-    '<div id="tv-prev" class="midias" style="margin-top:8px"></div><div id="tv-prog" class="muted" style="margin-top:8px"></div>' +
+  modal('<h2>Colocar na TV</h2><p class="sub" style="margin-bottom:0">São 3 passos. A TV mostra em até 2 minutos.</p>' +
+    '<div class="passo"><span>1</span><b>Escolha os vídeos ou fotos</b></div>' +
+    '<label class="escolher" for="tv-arq">📁 Toque para escolher<small>Vídeo MP4 (até 250 MB) ou foto. Pode escolher vários.</small></label><input type="file" id="tv-arq" accept="video/mp4,image/*" multiple style="display:none">' +
+    '<div id="tv-prev" class="midias" style="margin-top:10px"></div>' +
+    '<div class="passo"><span>2</span><b>Dê um nome</b></div><input id="tv-nome" placeholder="Ex.: Promoção de sexta">' +
+    '<div class="passo"><span>3</span><b>Quando passar</b> <small>(se não mexer, passa sempre a partir de hoje)</small></div>' +
+    '<div class="row"><div><label>Começa em</label><input id="tv-ini" type="date" value="' + hoje() + '"></div><div><label>Termina em <span class="muted">(vazio = sem fim)</span></label><input id="tv-fim" type="date"></div></div>' +
+    '<div class="row"><div><label>Só das <span class="muted">(opcional)</span></label><input id="tv-de" type="time"></div><div><label>até as</label><input id="tv-ate" type="time"></div></div>' +
+    '<div id="tv-prog" class="muted" style="margin-top:10px;font-weight:600"></div>' +
     '<div class="acts"><button class="btn" id="tv-ok">Publicar na TV</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>');
   function prev() {
     $("tv-prev").innerHTML = novas.map(function (n, i) { return '<div style="position:relative;display:flex;flex-direction:column;gap:3px"><div class="thumb" style="width:96px;height:54px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:2px">' + (n.t === "v" ? "▶ " : "🖼 ") + esc(n.nome.slice(0, 18)) + '</div><button class="btn bad" style="position:absolute;top:2px;right:2px;padding:0 7px;background:#000" data-n="' + i + '">×</button>' + (n.t === "i" ? '<span class="muted" style="font-size:11px">seg. <input type="number" min="3" max="120" data-d="' + i + '" value="' + n.d + '" style="width:54px;padding:2px 4px;font-size:12px"></span>' : '<span class="muted" style="font-size:11px">' + Math.round(n.blob.size / 1048576) + ' MB</span>') + '</div>'; }).join("");
@@ -318,7 +395,7 @@ function novoAnuncio() {
     '<label>Nome do anúncio</label><input id="a-nome" placeholder="Ex.: Promoção de sexta">' +
     '<div class="row"><div><label>Início</label><input id="a-ini" type="date" value="' + hoje() + '"></div><div><label>Fim (vazio = sem fim)</label><input id="a-fim" type="date"></div></div>' +
     '<div class="row"><div><label>Mostrar das (opcional)</label><input id="a-de" type="time"></div><div><label>até as</label><input id="a-ate" type="time"></div></div>' +
-    '<label>Imagens e vídeos (verticais, 1080×1920). Vídeo: até 10 segundos, sem som.</label><input type="file" id="a-img" accept="image/*,video/mp4,video/*" multiple><div id="a-conv" class="muted"></div>' +
+    '<label>Imagens e vídeos</label><label class="escolher" for="a-img">📁 Toque para escolher<small>Em pé (1080×1920). Vídeo: até 10 segundos, sem som.</small></label><input type="file" id="a-img" accept="image/*,video/mp4,video/*" multiple style="display:none"><div id="a-conv" class="muted"></div>' +
     '<div id="a-prev" class="midias" style="margin-top:8px"></div>' +
     '<div class="acts"><button class="btn" id="a-ok">Publicar</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>');
   function prev() {
@@ -354,19 +431,31 @@ $("c-ok").onclick = async function () {
   catch (e) { toast("Erro: " + e.message, 6000); }
   b.disabled = false;
 };
-$("l-ok").onclick = async function () {
-  ID.l = $("l-cod").value.trim().toLowerCase(); ID.s = $("l-senha").value;
-  if (!ID.l || !ID.s) { toast("Preencha código e senha."); return; }
-  this.disabled = true;
-  try { await entrar(); ss("wl", ID.l); ss("ws", ID.s); } catch (e) { toast(e.message, 6000); $("sync").textContent = ""; }
-  this.disabled = false;
-};
-$("l-senha").onkeydown = function (e) { if (e.key === "Enter") $("l-ok").click(); };
-$("sair").onclick = function () { ss("wl", null); ss("ws", null); location.hash = ""; location.reload(); };
+var aba = "", temA = {};
+function mostrar(x) {
+  aba = x; ["tv", "wifi", "conta"].forEach(function (k) { $("area-" + k).classList.toggle("hide", k !== x); });
+  Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) { b.classList.toggle("on", b.dataset.a === x); });
+  window.scrollTo(0, 0);
+}
+Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) { b.onclick = function () { mostrar(b.dataset.a); }; });
+$("novo-tv2").onclick = novoTV;
+$("sair").onclick = function () { if (confirm("Sair da sua conta neste aparelho?")) location.href = "/app/?sair=parceiro"; };
+$("l-tentar").onclick = function () { location.reload(); };
+var pedidoInst = null;
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedidoInst = e; $("c-inst").classList.remove("hide"); });
+$("c-inst").onclick = async function () { if (!pedidoInst) return; pedidoInst.prompt(); await pedidoInst.userChoice; pedidoInst = null; this.classList.add("hide"); };
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) $("c-ios").classList.remove("hide");
 (function () {
-  var h = decodeURIComponent(location.hash.slice(1)); if (h) $("l-cod").value = h;
-  if (ss("wl") && ss("ws")) { ID.l = ss("wl"); ID.s = ss("ws"); entrar().catch(function (e) { toast(e.message, 6000); $("sync").textContent = ""; }); }
+  ID.l = ls("wl") || ss("wl") || ""; ID.s = ls("ws") || ss("ws") || "";
+  var h = decodeURIComponent(location.hash.slice(1));
+  if (!ID.l || !ID.s || (h && h !== ID.l)) { location.replace("/app/#parceiro=" + encodeURIComponent(h || ID.l)); return; }
+  entrar().catch(function (e) {
+    $("sync").textContent = "";
+    if (/senha incorretos|não está liberado/.test(e.message)) { ls("ws", null); location.replace("/app/?erro=parceiro#parceiro=" + encodeURIComponent(ID.l)); return; }
+    $("l-msg").textContent = "Não consegui abrir: " + e.message; $("l-acts").classList.remove("hide");
+  });
 })();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () { });
 </script>
 </body>
 </html>

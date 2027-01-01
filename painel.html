@@ -2,100 +2,144 @@
 <html lang="pt-br">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Cinemídia · Administração</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/img/tv.svg"><link rel="alternate icon" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cinemídia">
 <style>
-:root{--bg:#0f0f10;--s1:#18181b;--s2:#222226;--line:#2e2e33;--tx:#efefef;--tx2:#a1a1aa;--ac:#ffc21a;--ac2:#1a1200;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--series:#d28e05}
+:root{--bg:#f4f6f9;--s1:#ffffff;--s2:#f1f3f7;--line:#e3e7ee;--tx:#0b1d2e;--tx2:#5d6b7c;--ac:#f26b2a;--ac2:#ffffff;--grad:linear-gradient(135deg,#fba43a 0%,#f26b2a 55%,#d2343f 100%);--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--series:#f26b2a;--sh:0 1px 2px rgba(11,29,46,.05),0 6px 20px rgba(11,29,46,.06)}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--s1);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-header h1{font-size:18px}header h1 span{color:var(--ac)}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{background:none;border:1px solid transparent;color:var(--tx2);padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}
-nav button.on{background:var(--s2);color:var(--tx);border-color:var(--line)}
-#sync{margin-left:auto;font-size:13px;color:var(--tx2)}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;padding-top:calc(10px + env(safe-area-inset-top));background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tx);min-width:0}
+.marca img{width:38px;height:38px;flex:none}
+.marca b{display:block;font-size:17px;line-height:1.1;letter-spacing:-.2px}
+.marca small{display:block;font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+nav{display:flex;gap:4px;margin-left:12px}
+nav button{display:flex;align-items:center;gap:7px;background:none;border:0;color:var(--tx2);padding:9px 14px;border-radius:11px;cursor:pointer;font:600 14px system-ui,sans-serif}
+nav button svg{width:19px;height:19px;flex:none}
+nav button:hover{background:var(--s2);color:var(--tx)}
+nav button.on{background:#fff1e8;color:var(--ac)}
+#sync{margin-left:auto;font-size:13px;color:var(--tx2);white-space:nowrap}
 main{max-width:1100px;margin:0 auto;padding:22px 18px 60px}
-h2{font-size:20px;margin-bottom:4px}.sub{color:var(--tx2);margin-bottom:18px}
-.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{font-size:22px;letter-spacing:-.3px;margin-bottom:4px}h3{font-size:16px}
+.sub{color:var(--tx2);margin-bottom:16px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-label{display:block;font-size:13px;color:var(--tx2);margin:10px 0 4px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:9px 10px;font:inherit}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+label{display:block;font-size:13px;font-weight:600;color:var(--tx);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#fff;border:1.5px solid var(--line);color:var(--tx);border-radius:12px;padding:11px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 4px rgba(242,107,42,.14)}
+input[type=file]{padding:10px;background:var(--s2);border-style:dashed}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.row>*{flex:1;min-width:130px}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:var(--ac2);border:0;border-radius:9px;padding:9px 16px;font:600 14px system-ui,sans-serif;cursor:pointer;text-decoration:none}
-.btn.sec{background:var(--s2);color:var(--tx);border:1px solid var(--line)}.btn.bad{background:none;color:var(--bad);border:1px solid #5b2323}
-.btn:disabled{opacity:.5;cursor:wait}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--grad);color:#fff;border:0;border-radius:12px;padding:11px 18px;font:700 14px system-ui,sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 4px 12px rgba(242,107,42,.25)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:#fff;color:var(--tx);border:1.5px solid var(--line);box-shadow:none}
+.btn.sec:hover{border-color:#c9d0db}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid #f6caca;box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;color:var(--tx2);font-weight:500;border-bottom:1px solid var(--line);padding:8px 6px}
+th{text-align:left;color:var(--tx2);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}
 td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:middle}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--s2);border:1px solid var(--line)}
 .dot{width:8px;height:8px;border-radius:50%}
-.thumb{width:54px;height:96px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
+.thumb{width:54px;height:96px;object-fit:cover;border-radius:8px;background:#0b1d2e;border:1px solid var(--line)}
 .camp{display:flex;gap:14px;align-items:flex-start}
-.camp .info{flex:1}.muted{color:var(--tx2);font-size:13px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px}
-.tile b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
+.camp .info{flex:1;min-width:0}.muted{color:var(--tx2);font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.tile b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}.tile span{color:var(--tx2);font-size:13px}
 .chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding:0 0 22px;border-bottom:1px solid var(--line)}
 .chart .b{flex:1;background:var(--series);border-radius:4px 4px 0 0;min-height:1px;position:relative}
-.chart .b:hover{filter:brightness(1.25)}
+.chart .b:hover{filter:brightness(1.1)}
 .chart .lbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tx2);white-space:nowrap}
-#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
-.toast{position:fixed;right:18px;bottom:18px;background:var(--s2);border:1px solid var(--line);border-left:4px solid var(--ac);padding:12px 16px;border-radius:10px;z-index:30;max-width:360px}
-.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:6px;margin:0;background:var(--s2);padding:6px 10px;border-radius:8px;color:var(--tx);cursor:pointer}
-.chk input{width:auto}
+#tip{position:fixed;pointer-events:none;background:var(--tx);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;display:none;z-index:20}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));background:var(--tx);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;max-width:min(92vw,420px);box-shadow:0 10px 30px rgba(11,29,46,.25);font-weight:500}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:8px;margin:0;background:var(--s2);border:1.5px solid var(--line);padding:9px 12px;border-radius:12px;color:var(--tx);cursor:pointer;font-weight:500}
+.chk label:has(input:checked){border-color:var(--ac);background:#fff4ec}
+.chk input{width:18px;height:18px;accent-color:var(--ac)}
 .hide{display:none!important}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
+pre{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
 ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
-@media print{header,nav,.noprint,.acts{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff}.chart .b{background:#c47f00}}
+#modal{background:rgba(11,29,46,.45)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#modal .card{border-radius:22px;box-shadow:0 20px 60px rgba(11,29,46,.25)}
+details.ajuda{background:#fff7f1;border:1px solid #ffe1cc;border-radius:16px;padding:0 16px;margin-bottom:16px;color:#5e3417}
+details.ajuda summary{cursor:pointer;padding:12px 0;font-weight:700;color:#b04710;list-style:none;display:flex;align-items:center;gap:8px}
+details.ajuda summary::-webkit-details-marker{display:none}
+details.ajuda summary::before{content:"?";width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+details.ajuda summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+details.ajuda[open] summary::after{transform:rotate(180deg)}
+details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
+.vazio{text-align:center;padding:26px 16px;color:var(--tx2)}
+.vazio .ico{font-size:34px;display:block;margin-bottom:6px}
+@media (max-width:760px){
+ header{padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top))}
+ nav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+ nav button{flex-direction:column;gap:3px;padding:6px 4px;font-size:11px;flex:1;border-radius:10px;min-width:0}
+ nav button svg{width:23px;height:23px}
+ nav button.on{background:none}
+ nav button.on svg{filter:drop-shadow(0 2px 4px rgba(242,107,42,.35))}
+ main{padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+ h2{font-size:20px}
+ .card{padding:15px;border-radius:16px}
+ .tile{padding:13px}.tile b{font-size:25px}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #modal{padding:14px 8px!important}
+ .acts .btn{flex:1 1 auto}
+}
+@media print{header,nav,.noprint,.acts,details.ajuda{display:none!important}body{background:#fff;color:#000}.card,.tile{border-color:#ccc;background:#fff;box-shadow:none}.chart .b{background:#c4571f}}
 </style>
 </head>
 <body>
 <header>
- <h1>Cine<span>mídia</span> · Admin</h1>
+ <a class="marca" href="/app/"><img src="/img/tv.svg" alt=""><span><b>Cinemídia</b><small>Administrador</small></span></a>
  <nav id="nav" class="hide">
-  <button data-p="locais" class="on">Locais</button>
-  <button data-p="campanhas">Anunciantes</button>
-  <button data-p="tvs">TVs</button>
-  <button data-p="relatorios">Relatórios</button>
-  <button data-p="config">Configurações</button>
+ <button data-p="locais" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Locais</span></button>
+ <button data-p="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8 8 0 0 1 0 12"/></svg><span>Anunciantes</span></button>
+ <button data-p="tvs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3"/><path d="M10.5 10v4l3.5-2z"/></svg><span>TVs</span></button>
+ <button data-p="relatorios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg><span>Relatórios</span></button>
+ <button data-p="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
  </nav>
  <div id="sync"></div>
 </header>
 <main>
 
-<section id="p-login" class="card" style="max-width:420px;margin:40px auto">
- <h2>Área do administrador</h2>
- <p class="sub">Acesso restrito à Cinemídia.</p>
- <input id="l-repo" type="hidden" value="tonyhtrade1/anuncios-wifi">
- <label>Chave de acesso</label>
- <input id="l-token" type="password" autocomplete="current-password">
- <div class="acts"><button class="btn" id="l-entrar">Entrar</button></div>
+<section id="p-login" class="card" style="max-width:420px;margin:40px auto;text-align:center">
+ <img src="/img/logo.svg" alt="Cinemídia" style="width:180px;margin:6px auto 14px;display:block">
+ <p class="sub" id="l-msg">Abrindo o painel...</p>
  <p id="l-erro" class="muted" style="color:var(--bad);margin-top:10px"></p>
+ <div class="acts" style="justify-content:center"><button class="btn sec hide" id="l-tentar">Tentar de novo</button><a class="btn" href="/app/#admin">Ir para a tela de entrada</a></div>
 </section>
 
 <section id="p-locais" class="hide">
  <h2>Locais</h2><p class="sub">Cada local pode ter Wi-Fi com anúncio (MikroTik), TV, ou os dois. As mudanças chegam em poucos minutos.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Toque em <b>+ Novo local</b> e dê um nome (ex.: Padaria Central).</li><li>Marque o que o local tem: <b>Wi-Fi</b>, <b>TV</b> ou os dois.</li><li>Quer que o dono do estabelecimento mande os próprios vídeos? Marque <b>responsável</b>, crie uma senha e toque em <b>Enviar acesso pelo WhatsApp</b>.</li><li><b>TV:</b> na TV box, abra o app Fully Kiosk com o endereço que aparece no local (cinemidia.com/tv/#código-do-local).</li><li><b>Wi-Fi:</b> toque em <b>Instalar na MikroTik</b> e siga o passo a passo.</li></ol></details>
  <div id="locais-lista"></div>
  <div class="acts"><button class="btn" id="novo-local">+ Novo local</button></div>
 </section>
 
 <section id="p-campanhas" class="hide">
  <h2>Anunciantes</h2><p class="sub">Separados por local. Cada anunciante tem suas datas e uma ou mais imagens verticais (1080×1920). Cada local guarda até 10 slides; cada pessoa vê alguns deles, em rodízio.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Escolha o local e toque para adicionar um anunciante.</li><li>Envie imagens em pé (1080×1920). O painel ajusta o tamanho sozinho.</li><li>Defina as datas de início e fim e, se quiser, o horário (das/às).</li><li>Pronto: em poucos minutos o anúncio aparece no Wi-Fi do local.</li></ol></details>
  <div id="camp-lista"></div>
  
 </section>
 
 <section id="p-tvs" class="hide">
  <h2>TVs</h2><p class="sub">Vídeos e imagens que passam nas TVs dos locais. Cada TV confere o painel a cada 2 minutos, baixa o que é novo e apaga o que foi removido.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Escolha a TV e toque em <b>+ Adicionar</b>.</li><li>Envie vídeos (MP4) ou imagens deitadas (1920×1080). Pode mandar vários de uma vez.</li><li>Escolha as datas e, se quiser, o horário em que passa.</li><li>A TV confere a cada 2 minutos: baixa o que é novo e tira o que você removeu. A bolinha verde mostra se a TV está ligada.</li></ol></details>
  <div id="tv-lista"></div>
 </section>
 
 <section id="p-relatorios" class="hide">
  <h2>Relatórios</h2><p class="sub">Visualizações = pessoas que viram o anúncio até liberar a internet. Cada visualização conta para todas as campanhas que estavam no ar naquele local.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Escolha o período, o local e o anunciante.</li><li>Veja quantas pessoas viram os anúncios antes de usar o Wi-Fi.</li><li>Toque em imprimir (ou salvar em PDF) para mandar ao anunciante.</li></ol></details>
  <div class="card noprint"><div class="row">
   <div><label>De</label><input type="date" id="r-de"></div>
   <div><label>Até</label><input type="date" id="r-ate"></div>
@@ -107,7 +151,18 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 </section>
 
 <section id="p-config" class="hide">
- <h2>Configurações</h2><p class="sub">Dados gerais do sistema.</p>
+ <h2>Ajustes</h2><p class="sub">Dados gerais do sistema.</p>
+ <details class="ajuda"><summary>Como funciona?</summary><ol><li>Em <b>Acesso pelo app</b>, crie seu usuário e senha de administrador para entrar de qualquer celular.</li><li>As outras opções são técnicas: só mexa se souber o que está fazendo.</li></ol></details>
+ <div class="card">
+  <h3>Acesso pelo app</h3>
+  <p class="muted" id="ad-status" style="margin-top:4px">Crie um usuário e uma senha para entrar no painel de qualquer celular, sem precisar da chave.</p>
+  <div class="row">
+   <div><label>Usuário</label><input id="ad-user" autocomplete="username" autocapitalize="off" placeholder="ex.: tony"></div>
+   <div><label>Nova senha (mín. 8)</label><input id="ad-senha" type="password" autocomplete="new-password"></div>
+   <div><label>Repita a senha</label><input id="ad-senha2" type="password" autocomplete="new-password"></div>
+  </div>
+  <div class="acts"><button class="btn" id="ad-ok">Salvar acesso</button><button class="btn sec hide" id="ad-inst">Instalar o app neste aparelho</button></div>
+ </div>
  <div class="card">
   <h3>Coleta de visualizações (Google Formulários)</h3>
   <p class="muted">As MikroTiks enviam os números para um formulário do Google, e o painel lê as respostas pela planilha publicada.</p>
@@ -132,7 +187,7 @@ ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
   <h3 style="margin-top:18px">Registro de conexões (Marco Civil)</h3>
   <p class="sub" style="margin:4px 0 8px">Cada MikroTik envia entrada/saída de cada aparelho (MAC, IP, IP público, data e hora). A planilha é privada: só abre na sua conta Google. Guarde por no mínimo 1 ano.</p>
   <div class="acts" style="margin-top:0"><a class="btn sec" id="c-reg" target="_blank" rel="noopener" href="#">Abrir planilha de registros</a></div>
-  <div class="acts"><button class="btn" id="c-salvar">Salvar configurações</button><button class="btn sec" id="c-portal">Republicar páginas do portal</button><button class="btn bad" id="c-sair">Sair deste navegador</button></div>
+  <div class="acts"><button class="btn" id="c-salvar">Salvar configurações</button><button class="btn sec" id="c-portal">Republicar páginas do portal</button><button class="btn bad" id="c-sair">Sair deste aparelho</button></div>
  </div>
 </section>
 
@@ -312,6 +367,7 @@ function quandoTxt(d) {
 function abrir(p) {
   ["locais", "campanhas", "tvs", "relatorios", "config"].forEach(function (x) { $("p-" + x).classList.toggle("hide", x !== p); });
   Array.prototype.forEach.call(document.querySelectorAll("#nav button"), function (b) { b.classList.toggle("on", b.dataset.p === p); });
+  window.scrollTo(0, 0);
   if (p === "locais") telaLocais(); if (p === "campanhas") telaCamps(); if (p === "tvs") telaTV(); if (p === "relatorios") telaRel(); if (p === "config") telaConfig();
 }
 async function telaLocais() {
@@ -321,7 +377,7 @@ async function telaLocais() {
   if (!vivoTimer && S.sistema.aovivo) { lerVivo(); vivoTimer = setInterval(lerVivo, 15000); }
 }
 function desenharLocais() {
-  var box = $("locais-lista"); if (!S.locais.length) return;
+  var box = $("locais-lista"); if (!S.locais.length) { box.innerHTML = '<div class="card vazio"><span class="ico">📍</span><b>Nenhum local ainda</b><br>Toque em <b>+ Novo local</b> para cadastrar o primeiro estabelecimento.</div>'; return; }
   var tot = 0, totN = 0, temVivo = false;
   S.locais.forEach(function (L) { var v = vivoDe(L.id); if (v && v.idade < 120) { tot += v.c; totN += v.n; temVivo = true; } });
   var topo = temVivo ? '<div class="tiles"><div class="tile"><b>' + tot + '</b><span><span style="color:var(--ok)">●</span> conectados agora (todos os locais)</span></div><div class="tile"><b>' + totN + '</b><span>navegando agora</span></div></div>' : "";
@@ -347,7 +403,8 @@ function fechar() { $("modal").classList.add("hide"); }
 window.editarLocal = function (id) {
   var L = S.locais.find(function (x) { return x.id === id; }) || { id: "", nome: "", endereco: "", seg: 12, min: 7, down: "", up: "", link: "", linktxt: "" };
   var ef = L.id ? efetivo(L) : { min: L.min, down: L.down, up: L.up };
-  var linkResp = location.origin + location.pathname.replace(/[^\/]*$/, "") + "local.html#" + L.id;
+  var linkResp = location.origin + "/app/#parceiro=" + L.id;
+  var waResp = "https://wa.me/?text=" + encodeURIComponent("Olá! Este é o seu acesso ao app Cinemídia, onde você manda vídeos e fotos para a TV" + (temWifi(L) ? " e o Wi-Fi" : "") + " do seu estabelecimento.\n\n1) Abra: " + linkResp + "\n2) Código do local: " + L.id + "\n3) Senha: a que combinamos\n\nDica: no celular, toque em \"Instalar\" (ou \"Adicionar à tela inicial\") para ter o app na tela.");
   modal('<h2>' + (id ? "Editar local" : "Novo local") + '</h2>' +
     campo("e-nome", "Nome do local", L.nome, 'placeholder="Ex.: Distribuidora Ice Cold"') + campo("e-end", "Endereço / observação", L.endereco) +
     '<label>Este local tem</label><div class="chk"><label><input type="checkbox" id="e-wifi"' + (temWifi(L) ? " checked" : "") + '>Wi-Fi com anúncio (MikroTik)</label><label><input type="checkbox" id="e-tv"' + (L.tv ? " checked" : "") + '>TV</label></div>' +
@@ -359,7 +416,7 @@ window.editarLocal = function (id) {
     '<div class="chk" style="margin-top:6px"><label><input type="checkbox" id="e-resp"' + (L.resp ? " checked" : "") + '>Este local tem responsável (ele pode pôr e tirar os próprios anúncios e mudar tempo e velocidade)</label></div>' +
     '<div id="e-resp-box" class="' + (L.resp ? "" : "hide") + '">' +
     campo("e-senha", "Senha do responsável (mín. 6 caracteres; deixe vazio para manter a atual)", "", 'type="password" autocomplete="new-password"') +
-    (L.id ? '<p class="muted" style="margin-top:6px">Página do responsável: <a href="' + esc(linkResp) + '" target="_blank" style="color:var(--ac)">' + esc(linkResp) + '</a><br>Código do local: <b>' + esc(L.id) + '</b></p>' : '<p class="muted" style="margin-top:6px">O link e o código aparecem depois de salvar.</p>') +
+    (L.id ? '<p class="muted" style="margin-top:6px">Link do app para o responsável: <a href="' + esc(linkResp) + '" target="_blank" style="color:var(--ac)">' + esc(linkResp) + '</a><br>Código do local: <b>' + esc(L.id) + '</b></p><div class="acts" style="margin-top:8px"><a class="btn sec" target="_blank" rel="noopener" href="' + esc(waResp) + '">Enviar acesso pelo WhatsApp</a></div>' : '<p class="muted" style="margin-top:6px">O link e o código aparecem depois de salvar.</p>') +
     '</div>' +
     '<div class="acts"><button class="btn" id="e-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button>' + (id ? '<button class="btn bad" id="e-del" style="margin-left:auto">Excluir local</button>' : "") + '</div>');
   $("e-resp").onchange = function () { $("e-resp-box").classList.toggle("hide", !this.checked); };
@@ -664,7 +721,17 @@ $("c-salvar").onclick = async function () {
   this.disabled = false;
 };
 $("c-portal").onclick = async function () { this.disabled = true; try { await publicarPortal(); toast("Portal republicado."); } catch (e) { toast("Erro: " + e.message, 6000); } this.disabled = false; };
-$("c-sair").onclick = function () { if (confirm("Apagar o token deste navegador?")) { ls("pw_token", null); location.reload(); } };
+$("c-sair").onclick = function () { if (confirm("Sair do painel neste aparelho?")) location.href = "/app/?sair=admin"; };
+async function statusAdmin() { try { var j = await porteiro({ acao: "adminTem" }); $("ad-status").innerHTML = j.tem ? '<span style="color:var(--ok)">● Acesso pelo app já criado.</span> Para trocar o usuário ou a senha, preencha e salve de novo.' : 'Crie um usuário e uma senha para entrar no painel de qualquer celular, sem precisar da chave.'; if (ls("pw_user")) $("ad-user").value = ls("pw_user"); } catch (e) { } }
+$("ad-ok").onclick = async function () {
+  var u = $("ad-user").value.trim().toLowerCase(), s1 = $("ad-senha").value, s2 = $("ad-senha2").value;
+  if (!u) { toast("Escolha um usuário."); return; } if (s1.length < 8) { toast("A senha precisa ter pelo menos 8 caracteres."); return; } if (s1 !== s2) { toast("As senhas não são iguais."); return; }
+  this.disabled = true;
+  try { await porteiro({ acao: "adminCriar", token: S.token, u: u, s: s1 }); ls("pw_user", u); $("ad-senha").value = ""; $("ad-senha2").value = ""; toast("Pronto! Agora você entra no app com usuário e senha."); statusAdmin(); } catch (e) { toast(e.message, 6000); }
+  this.disabled = false;
+};
+var pedidoInst = null; window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedidoInst = e; $("ad-inst").classList.remove("hide"); });
+$("ad-inst").onclick = async function () { if (!pedidoInst) return; pedidoInst.prompt(); await pedidoInst.userChoice; pedidoInst = null; this.classList.add("hide"); };
 
 // ---------- instalação ----------
 function rosEsc(s) { return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\$/g, "\\$").replace(/\?/g, "\\3F").replace(/\r?\n/g, "\\r\\n"); }
@@ -733,11 +800,15 @@ async function entrar(repo, token) {
     if (j.permissions && !j.permissions.push) throw new Error("O token não tem permissão de escrita (Contents: Read and write).");
     await carregar();
     ls("pw_repo", repo); ls("pw_token", token);
-    $("p-login").classList.add("hide"); $("nav").classList.remove("hide"); abrir("locais");
-  } catch (e) { $("l-erro").textContent = e.message; $("p-login").classList.remove("hide"); }
+    $("p-login").classList.add("hide"); $("nav").classList.remove("hide"); abrir("locais"); statusAdmin();
+  } catch (e) {
+    if (/Token inválido/.test(e.message)) { ls("pw_token", null); location.replace("/app/?erro=admin"); return; }
+    $("l-msg").textContent = "Não consegui abrir o painel."; $("l-erro").textContent = e.message; $("l-tentar").classList.remove("hide"); $("p-login").classList.remove("hide");
+  }
 }
-$("l-entrar").onclick = function () { var t = $("l-token").value.trim(), r = $("l-repo").value.trim(); if (!t || !r) { $("l-erro").textContent = "Digite a chave de acesso."; return; } entrar(r, t); };
-(function () { var t = ls("pw_token"), r = ls("pw_repo"); if (r) $("l-repo").value = r; if (t && r) { $("p-login").classList.add("hide"); entrar(r, t); } })();
+$("l-tentar").onclick = function () { location.reload(); };
+(function () { var t = ls("pw_token"), r = ls("pw_repo") || "tonyhtrade1/anuncios-wifi"; if (!t) { location.replace("/app/#admin"); return; } entrar(r, t); })();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () { });
 // ---------- TVs ----------
 var MIDIAS = "https://cinemidia-midias.tonyhtrade1.workers.dev/m/";
 function temWifi(L) { return L.wifi !== false; }
