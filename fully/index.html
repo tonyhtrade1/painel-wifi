@@ -1,3 +1,20 @@
 <!DOCTYPE html>
-<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Baixar Fully Kiosk (Android 6)</title><meta http-equiv="refresh" content="1;url=https://www.fully-kiosk.com/files/2026/10/Fully-Kiosk-Browser-v1.61.4.apk"></head>
-<body style="font:18px system-ui,sans-serif;text-align:center;padding:40px 16px;color:#0b1d2e"><p>Baixando o Fully Kiosk Browser 1.61.4 (para Android 6)...</p><p><a href="https://www.fully-kiosk.com/files/2026/10/Fully-Kiosk-Browser-v1.61.4.apk" style="display:inline-block;background:#f26b2a;color:#fff;padding:14px 22px;border-radius:12px;text-decoration:none;font-weight:700">Se nao comecar, toque aqui</a></p><p style="color:#5d6b7c;font-size:15px">Depois de baixar, toque no arquivo para instalar.</p></body></html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Baixar Fully Kiosk · Cinemídia</title>
+<style>body{font:17px system-ui,sans-serif;text-align:center;padding:32px 16px;color:#0b1d2e;background:#f4f6f9}.c{max-width:460px;margin:0 auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 6px 20px rgba(11,29,46,.08)}a.b{display:block;background:linear-gradient(135deg,#fba43a,#f26b2a 55%,#d2343f);color:#fff;padding:15px;border-radius:14px;text-decoration:none;font-weight:700;margin:14px 0}a.s{display:block;color:#0b1d2e;border:1.5px solid #e3e7ee;padding:11px;border-radius:12px;text-decoration:none;margin:8px 0;font-size:15px}.m{color:#5d6b7c;font-size:14px}</style></head>
+<body><div class="c"><h2 style="margin:0 0 6px">Fully Kiosk para a TV</h2><p id="info" class="m"></p>
+<a class="b" id="principal" href="#">Baixar</a>
+<p class="m">Depois de baixar, toque no arquivo para instalar. Se o Android pedir, permita "instalar desta fonte".</p>
+<details style="margin-top:16px;text-align:left"><summary class="m" style="cursor:pointer">Escolher outra versão</summary>
+<a class="s" href="https://www.fully-kiosk.com/files/2026/12/Fully-Kiosk-Browser-v62.apk">Android 7 ou mais novo · versão 62</a>
+<a class="s" href="https://www.fully-kiosk.com/files/2026/10/Fully-Kiosk-Browser-v1.61.4.apk">Android 6 · versão 1.61.4</a>
+<a class="s" href="https://www.fully-kiosk.com/files/2025/10/Fully-Kiosk-Browser-v1.59.2.apk">Android 5 · versão 1.59.2</a>
+<a class="s" href="https://www.fully-kiosk.com/files/2021/10/Fully-Kiosk-Browser-v1.44.1.apk">Android 4.4 · versão 1.44.1</a>
+</details></div>
+<script>
+var L={v62:["https://www.fully-kiosk.com/files/2026/12/Fully-Kiosk-Browser-v62.apk","62"],v6:["https://www.fully-kiosk.com/files/2026/10/Fully-Kiosk-Browser-v1.61.4.apk","1.61.4"],v5:["https://www.fully-kiosk.com/files/2025/10/Fully-Kiosk-Browser-v1.59.2.apk","1.59.2"],v4:["https://www.fully-kiosk.com/files/2021/10/Fully-Kiosk-Browser-v1.44.1.apk","1.44.1"]};
+var m=navigator.userAgent.match(/Android\s+(\d+)(?:\.(\d+))?/i),v=m?parseInt(m[1],10):0,e;
+if(!m){e=L.v62;document.getElementById("info").textContent="Não consegui ver a versão do Android deste aparelho. Se for Android 7 ou mais novo, use o botão abaixo; senão, escolha a versão na lista.";}
+else{e=v>=7?L.v62:v===6?L.v6:v===5?L.v5:L.v4;document.getElementById("info").textContent="Este aparelho tem Android "+m[1]+(m[2]?"."+m[2]:"")+". A versão certa do Fully é a "+e[1]+".";if(v<5)document.getElementById("info").textContent+=" Aparelho muito antigo: pode não tocar os vídeos.";}
+var a=document.getElementById("principal");a.href=e[0];a.textContent="Baixar Fully "+e[1];
+if(m)setTimeout(function(){location.href=e[0];},1500);
+</script></body></html>
