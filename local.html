@@ -65,6 +65,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .chk label:has(input:checked){border-color:var(--ac);background:#fff4ec}
 .chk input{width:18px;height:18px;accent-color:var(--ac)}
 .hide{display:none!important}
+.gb{border:1.5px solid var(--line);border-radius:14px;margin:10px 0;background:var(--s1);overflow:hidden}
+.gb:not(.off){border-color:var(--ac);box-shadow:0 0 0 3px rgba(242,107,42,.08)}
+.gb-top{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:12px 14px;cursor:pointer;color:var(--tx)!important}
+.gb-top input{width:22px;height:22px;accent-color:var(--ac);flex:0 0 auto}
+.gb .gi{font-size:26px;line-height:1}
+.gb .gt{display:flex;flex-direction:column}.gb .gt b{font-size:15.5px}.gb .gt small{color:var(--tx2);font-size:12.5px;font-weight:400}
+.gb-c{padding:0 14px 14px;border-top:1px solid var(--line)}
+.gb.off .gb-c{display:none}
+.gdias{display:flex;gap:6px;flex-wrap:wrap}
+.gdias label{margin:0!important;cursor:pointer}
+.gdias input{display:none}
+.gdias span{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);font-weight:700;color:var(--tx2);background:var(--s2)}
+.gdias input:checked+span{background:var(--ac);border-color:var(--ac);color:#fff}
+
 pre{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;max-height:260px}
 ol.passos{padding-left:20px}ol.passos li{margin:6px 0}
 #modal{background:rgba(11,29,46,.45)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
@@ -177,6 +191,11 @@ details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
   <div class="tile"><b id="v-tvn">—</b><span>mídias na programação</span></div>
  </div>
  <div class="card">
+  <div class="cab"><h3>Conteúdos da TV</h3><button class="btn sec" id="g-mudar">Mudar</button></div>
+  <p class="muted" style="margin-top:4px">Hora, notícias, futebol e horóscopo que passam entre os vídeos.</p>
+  <div id="g-resumo" style="margin-top:10px"></div>
+ </div>
+ <div class="card">
   <div class="cab"><h3>O que eu coloquei</h3><button class="btn sec" id="novo-tv">+ Adicionar</button></div>
   <div id="meus-tv" style="margin-top:12px"></div>
  </div>
@@ -201,6 +220,7 @@ details.ajuda ol{padding:0 0 14px 22px}details.ajuda li{margin:5px 0}
 </div>
 <script>
 "use strict";
+document.addEventListener("click", function (e) { if (e.target && e.target.id === "g-mudar") abrirGrade(); });
 var API = "https://script.google.com/macros/s/AKfycbwRALz0swn8nXVNXzU-BmkQf0OxZMtaWWun1InfIMYUKGrAfllc8f-92s4WB4qDHXRhPQ/exec";
 var ID = { l: "", s: "" }, D = null, timer = null;
 var $ = function (id) { return document.getElementById(id); };
@@ -267,7 +287,133 @@ function linhaMidia(it, base, idx, tipo) {
     '<button type="button" class="mx" data-' + tipo + '="' + idx + '" aria-label="Remover">×</button></div>';
 }
 function listaNomes(its) { return (its || []).length ? '<div class="lista-nomes">' + its.map(function (it) { return '<span>' + (it.t === "v" ? "▶ " : "🖼 ") + esc(it.n || (it.t === "v" ? "Vídeo sem nome" : "Imagem sem nome")) + '</span>'; }).join("") + '</div>' : ""; }
+// ---------- grade de conteúdos da TV (hora, notícias, futebol, horóscopo) ----------
+var G_TIPOS = ["hora", "noticias", "futebol", "horoscopo"];
+var G_FONTES = ["ultimasnoticias", "geral", "politica", "economia", "esportes", "saude", "internacional"];
+var G_PADRAO = {
+  hora: { on: true, modo: "tela", cada: 3, dur: 10 },
+  noticias: { on: false, cada: 5, dur: 16, fonte: "ultimasnoticias" },
+  futebol: { on: false, cada: 10, dur: 15 },
+  horoscopo: { on: false, cada: 15, dur: 16 }
+};
+function limparGrade(g) {
+  g = g || {};
+  var r = {};
+  G_TIPOS.forEach(function (t) {
+    var x = g[t] || {}, p = G_PADRAO[t], o = {};
+    o.on = x.on === undefined ? p.on : !!x.on;
+    var cada = parseInt(x.cada, 10), dur = parseInt(x.dur, 10);
+    o.cada = cada >= 1 && cada <= 240 ? cada : p.cada;
+    o.dur = dur >= 5 && dur <= 90 ? dur : p.dur;
+    var hr = /^\d{2}:\d{2}$/;
+    if (hr.test(String(x.de || "")) && hr.test(String(x.ate || "")) && x.de !== x.ate) { o.de = x.de; o.ate = x.ate; }
+    if (x.dias && x.dias.length) {
+      var ds = []; x.dias.forEach(function (d) { d = parseInt(d, 10); if (d >= 0 && d <= 6 && ds.indexOf(d) < 0) ds.push(d); });
+      ds.sort(); if (ds.length && ds.length < 7) o.dias = ds;
+    }
+    if (t === "hora") o.modo = x.modo === "canto" ? "canto" : "tela";
+    if (t === "noticias") o.fonte = G_FONTES.indexOf(x.fonte) >= 0 ? x.fonte : "ultimasnoticias";
+    r[t] = o;
+  });
+  return r;
+}
+function gradeEfetiva(L, dono) {
+  var g = (dono && dono.grade) || L.grade;
+  if (!g) {
+    var rl = L.relogio || {};
+    g = { hora: { on: rl.on === undefined ? true : !!rl.on, modo: rl.modo || "canto", cada: rl.cada || 3, dur: rl.dur || 10 } };
+  }
+  return limparGrade(g);
+}
+function gradePlaylist(L, dono, api) {
+  var g = gradeEfetiva(L, dono), rl = L.relogio || {}, info = null, extras = [];
+  if (g.hora.on && rl.lat != null) {
+    info = { cidade: rl.cidade, lat: rl.lat, lon: rl.lon, modo: g.hora.modo, cada: g.hora.cada, dur: g.hora.dur };
+    if (g.hora.de) { info.de = g.hora.de; info.ate = g.hora.ate; }
+    if (g.hora.dias) info.dias = g.hora.dias;
+  }
+  ["noticias", "futebol", "horoscopo"].forEach(function (t) {
+    if (!g[t].on) return;
+    var x = { tipo: t }; for (var k in g[t]) if (k !== "on") x[k] = g[t][k];
+    extras.push(x);
+  });
+  return { info: info, extras: extras, api: api || "" };
+}
+// ---------- tela de "Conteúdos da TV" (igual no painel e no app do parceiro) ----------
+var G_INFO = {
+  hora: ["🕒", "Hora, data e clima", "Relógio grande com a temperatura da cidade"],
+  noticias: ["📰", "Notícias", "Manchetes com foto, da Agência Brasil"],
+  futebol: ["⚽", "Futebol", "Jogos, placar ao vivo e tabela do Brasileirão"],
+  horoscopo: ["✨", "Horóscopo", "Os 12 signos do dia, 4 de cada vez"]
+};
+var G_FONTE_NOME = { ultimasnoticias: "Últimas notícias (de tudo)", geral: "Geral / Brasil", politica: "Política", economia: "Economia", esportes: "Esportes", saude: "Saúde", internacional: "Internacional" };
+function gCadaTxt(m) { return m < 60 ? "a cada " + m + " min" : m === 60 ? "a cada 1 hora" : m % 60 ? "a cada " + Math.floor(m / 60) + "h" + (m % 60) : "a cada " + m / 60 + " horas"; }
+function gOpts(lista, atual, txt) {
+  if (lista.indexOf(atual) < 0) { lista = lista.concat([atual]).sort(function (a, b) { return a - b; }); }
+  return lista.map(function (v) { return '<option value="' + v + '"' + (v === atual ? " selected" : "") + '>' + txt(v) + '</option>'; }).join("");
+}
+function gradeHTML(g, cidade) {
+  g = limparGrade(g);
+  var DIAS = ["D", "S", "T", "Q", "Q", "S", "S"], DNOME = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  return '<p class="muted" style="margin:4px 0 12px">Ligue o que você quer mostrar entre os anúncios. Cada conteúdo entra <b>depois</b> do vídeo que estiver passando, sem cortar nenhum anúncio.</p>' +
+    G_TIPOS.map(function (t) {
+      var x = g[t], inf = G_INFO[t], desc = t === "hora" && cidade ? "Relógio grande com a temperatura de " + cidade : inf[2];
+      var extra = "";
+      if (t === "hora") extra = '<label>Como mostrar</label><select class="g-modo"><option value="tela"' + (x.modo === "tela" ? " selected" : "") + '>Tela cheia, entre os vídeos</option><option value="canto"' + (x.modo === "canto" ? " selected" : "") + '>No cantinho, por cima dos vídeos</option></select>';
+      if (t === "noticias") extra = '<label>Assunto das notícias</label><select class="g-fonte">' + G_FONTES.map(function (f) { return '<option value="' + f + '"' + (x.fonte === f ? " selected" : "") + '>' + G_FONTE_NOME[f] + '</option>'; }).join("") + '</select>';
+      var canto = t === "hora" && x.modo === "canto";
+      return '<div class="gb' + (x.on ? "" : " off") + '" data-t="' + t + '">' +
+        '<label class="gb-top"><input type="checkbox" class="g-on"' + (x.on ? " checked" : "") + '><span class="gi">' + inf[0] + '</span><span class="gt"><b>' + inf[1] + '</b><small>' + desc + '</small></span></label>' +
+        '<div class="gb-c">' + extra +
+        '<div class="row g-freq' + (canto ? " hide" : "") + '"><div><label>Quantas vezes</label><select class="g-cada">' + gOpts([1, 2, 3, 4, 5, 10, 15, 20, 30, 45, 60, 90, 120], x.cada, function (m) { return gCadaTxt(m) + (m <= 60 ? " (" + Math.round(60 / m) + "x por hora)" : ""); }) + '</select></div>' +
+        '<div><label>Fica na tela por</label><select class="g-dur">' + gOpts([5, 8, 10, 12, 15, 16, 20, 24, 30, 40, 45, 60], x.dur, function (d) { return d + " segundos" + (t === "noticias" && d >= 16 ? " (" + Math.floor(d / 8) + " notícias)" : ""); }) + '</select></div></div>' +
+        '<div class="row"><div><label>Passa das</label><input type="time" class="g-de" value="' + (x.de || "") + '"></div><div><label>até</label><input type="time" class="g-ate" value="' + (x.ate || "") + '"></div></div>' +
+        '<p class="muted" style="font-size:12.5px;margin-top:4px">Deixe os horários vazios para passar o dia todo.</p>' +
+        '<label>Dias da semana</label><div class="gdias">' + DIAS.map(function (d, i) { return '<label title="' + DNOME[i] + '"><input type="checkbox" class="g-dia" value="' + i + '"' + (!x.dias || x.dias.indexOf(i) >= 0 ? " checked" : "") + '><span>' + d + '</span></label>'; }).join("") + '</div>' +
+        '</div></div>';
+    }).join("");
+}
+function gradeLigar(raiz) {
+  Array.prototype.forEach.call(raiz.querySelectorAll(".gb"), function (b) {
+    b.querySelector(".g-on").onchange = function () { b.classList.toggle("off", !this.checked); };
+    var m = b.querySelector(".g-modo"); if (m) m.onchange = function () { b.querySelector(".g-freq").classList.toggle("hide", this.value === "canto"); };
+  });
+}
+function gradeLer(raiz) {
+  var g = {}, erro = "";
+  Array.prototype.forEach.call(raiz.querySelectorAll(".gb"), function (b) {
+    var t = b.dataset.t, x = { on: b.querySelector(".g-on").checked, cada: parseInt(b.querySelector(".g-cada").value, 10), dur: parseInt(b.querySelector(".g-dur").value, 10) };
+    var de = b.querySelector(".g-de").value, ate = b.querySelector(".g-ate").value;
+    if (!!de !== !!ate) erro = G_INFO[t][1] + ": preencha os dois horários ou deixe os dois vazios.";
+    else if (de && de === ate) erro = G_INFO[t][1] + ": o horário de início e de fim não podem ser iguais.";
+    if (de && ate) { x.de = de; x.ate = ate; }
+    var ds = Array.prototype.filter.call(b.querySelectorAll(".g-dia"), function (c) { return c.checked; }).map(function (c) { return parseInt(c.value, 10); });
+    if (x.on && !ds.length) erro = G_INFO[t][1] + ": marque pelo menos um dia da semana.";
+    if (ds.length < 7) x.dias = ds;
+    var m = b.querySelector(".g-modo"); if (m) x.modo = m.value;
+    var f = b.querySelector(".g-fonte"); if (f) x.fonte = f.value;
+    g[t] = x;
+  });
+  if (erro) throw new Error(erro);
+  return limparGrade(g);
+}
+
+function resumoGrade() {
+  var g = limparGrade(D.grade), on = G_TIPOS.filter(function (t) { return g[t].on; });
+  $("g-resumo").innerHTML = on.length ? '<div class="lista-nomes" style="font-size:15px;gap:6px">' + on.map(function (t) { var x = g[t]; return '<span>' + G_INFO[t][0] + " " + G_INFO[t][1] + " · " + (t === "hora" && x.modo === "canto" ? "no cantinho" : gCadaTxt(x.cada)) + (x.de ? " · " + x.de + "–" + x.ate : "") + '</span>'; }).join("") + '</div>' : '<p class="muted">Nenhum conteúdo ligado. Toque em <b>Mudar</b> para escolher.</p>';
+}
+function abrirGrade() {
+  modal('<h2>Conteúdos da TV</h2><div id="g-box">' + gradeHTML(D.grade, D.cidade) + '</div><div class="acts"><button class="btn" id="g-ok">Salvar</button><button class="btn sec" onclick="fechar()">Cancelar</button></div>');
+  gradeLigar($("g-box"));
+  $("g-ok").onclick = async function () {
+    var g; try { g = gradeLer($("g-box")); } catch (e) { toast(e.message, 5000); return; }
+    this.disabled = true; this.textContent = "Salvando...";
+    try { var r = await chamar({ acao: "grade", grade: g }); D.grade = r.grade || g; resumoGrade(); fechar(); toast("Salvo! A TV muda sozinha em até 2 minutos."); }
+    catch (e) { toast("Erro: " + e.message, 6000); this.disabled = false; this.textContent = "Salvar"; }
+  };
+}
 function desenharTV() {
+  if ($("g-resumo")) resumoGrade();
   var v = D.vivoTV, idade = v ? (D.agora - v.t) / 1000 : null;
   $("v-tv").innerHTML = !v ? '<span style="font-size:20px">nunca conectou</span>' : idade < 300 ? '<span style="color:var(--ok)">● online</span>' : '<span style="color:var(--bad);font-size:22px">● offline</span>';
   var n = 0; D.redeTV.concat(D.meusTV).forEach(function (c) { n += (c.itens || []).length; }); $("v-tvn").textContent = n;
