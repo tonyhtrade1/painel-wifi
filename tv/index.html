@@ -22,17 +22,68 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
 #rel .d{font-size:1.45vw;color:#d6dbe3;margin-top:.2vw}
 #rel .c{font-size:1.9vw;font-weight:700;margin-top:.45vw}
 #rel .c small{font-size:1.2vw;font-weight:500;color:#d6dbe3}
-#relt{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;background:radial-gradient(120% 90% at 50% 0%,#17395a 0%,#0b1d2e 55%,#041019 100%);line-height:1.05}
-#relt.on{opacity:1;visibility:visible}
-#relt .h{font-size:21vw;font-weight:800;letter-spacing:-.8vw;text-shadow:0 .6vw 2.4vw rgba(0,0,0,.45)}
-#relt .d{font-size:3.6vw;color:#cfd8e3;margin-top:1.2vw}
-#relt .bar{width:14vw;height:.55vw;border-radius:1vw;margin:2.4vw auto 2.2vw;background:linear-gradient(90deg,#fba43a,#f26b2a 55%,#d2343f)}
-#relt .c .t{text-align:left}
-#relt .c{display:flex;align-items:center;justify-content:center;gap:2vw;font-size:5.6vw;font-weight:800}
-#relt .c .e{font-size:7vw}
-#relt .c .t small{display:block;font-size:2.3vw;font-weight:500;color:#cfd8e3;margin-top:.5vw;text-align:left}
-#relt .mk{position:absolute;bottom:2.4vw;font-size:1.5vw;color:rgba(255,255,255,.35);font-weight:700;letter-spacing:.05vw}
-#relt .mk span{color:rgba(251,164,58,.7)}
+#ext{position:fixed;inset:0;z-index:6;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;background:radial-gradient(120% 90% at 50% 0%,#17395a 0%,#0b1d2e 55%,#041019 100%);line-height:1.15;overflow:hidden}
+#ext.on{opacity:1;visibility:visible}
+#ext .mk{position:absolute;right:2.4vw;bottom:1.8vw;font-size:1.4vw;color:rgba(255,255,255,.35);font-weight:700}
+#ext .mk span{color:rgba(251,164,58,.75)}
+#ext .bar{width:14vw;height:.55vw;border-radius:1vw;background:linear-gradient(90deg,#fba43a,#f26b2a 55%,#d2343f)}
+#ext .cab{position:absolute;left:4vw;right:4vw;top:2.6vw;display:flex;align-items:baseline;gap:1.6vw}
+#ext .cab b{font-size:3.2vw;font-weight:800;letter-spacing:-.05vw}
+#ext .cab span{font-size:1.9vw;color:#cfd8e3}
+#ext .cab .vivo{color:#fff;background:#dc2626;border-radius:.6vw;padding:.2vw .8vw;font-weight:800;font-size:1.6vw}
+/* hora */
+#ext .hora{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05}
+#ext .hora .h{font-size:21vw;font-weight:800;letter-spacing:-.8vw;text-shadow:0 .6vw 2.4vw rgba(0,0,0,.45)}
+#ext .hora .d{font-size:3.6vw;color:#cfd8e3;margin-top:1.2vw}
+#ext .hora .bar{margin:2.4vw auto 2.2vw}
+#ext .hora .c{display:flex;align-items:center;justify-content:center;gap:2vw;font-size:5.6vw;font-weight:800}
+#ext .hora .c .e{font-size:7vw}
+#ext .hora .c .t{text-align:left}
+#ext .hora .c .t small{display:block;font-size:2.3vw;font-weight:500;color:#cfd8e3;margin-top:.5vw}
+/* notícias */
+#ext .nt{position:absolute;inset:0;display:flex;transition:opacity .5s}
+#ext .nt.sai{opacity:0}
+#ext .nt-img{flex:0 0 54%;background:#09131d center/cover no-repeat;position:relative}
+#ext .nt-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,29,46,0) 60%,#0b1d2e 100%)}
+#ext .nt-tx{flex:1;padding:4vw 4vw 4vw 3vw;display:flex;flex-direction:column;justify-content:center;min-width:0}
+#ext .nt.sem .nt-tx{padding:5vw 8vw}
+#ext .tag{display:inline-block;align-self:flex-start;background:linear-gradient(135deg,#fba43a,#f26b2a 55%,#d2343f);color:#fff;font-weight:800;font-size:1.5vw;letter-spacing:.1vw;padding:.4vw 1.1vw;border-radius:.7vw;margin-bottom:1.6vw}
+#ext .nt h1{font-size:3.3vw;font-weight:800;line-height:1.14;letter-spacing:-.03vw;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+#ext .nt.sem h1{font-size:4.4vw}
+#ext .nt p{font-size:1.75vw;color:#cfd8e3;margin-top:1.4vw;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#ext .nt .ft{font-size:1.35vw;color:#93a3b5;margin-top:1.8vw}
+#ext .dots{position:absolute;left:0;right:0;bottom:1.6vw;display:flex;justify-content:center;gap:.6vw}
+#ext .dots i{width:.7vw;height:.7vw;border-radius:50%;background:rgba(255,255,255,.3)}
+#ext .dots i.on{background:#fba43a}
+/* futebol */
+#ext .fut{position:absolute;left:4vw;right:4vw;top:8.6vw;bottom:4.4vw;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1.1vw 2vw}
+#ext .jg{display:flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:1.2vw;padding:0 1.4vw;gap:1vw;min-height:0}
+#ext .jg .tm{flex:1;display:flex;align-items:center;gap:.8vw;font-size:1.75vw;font-weight:700;min-width:0}
+#ext .jg .tm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ext .jg .tm.f{flex-direction:row-reverse;text-align:right}
+#ext .jg img{width:3.2vw;height:3.2vw;object-fit:contain;flex:0 0 auto}
+#ext .jg .pl{flex:0 0 8.6vw;text-align:center;font-size:2.8vw;font-weight:800;line-height:1.05}
+#ext .jg .pl small{display:block;font-size:1.15vw;font-weight:600;color:#93a3b5;margin-top:.2vw}
+#ext .jg .pl.pre{font-size:1.9vw}
+#ext .jg .pl.in small{color:#f87171}
+#ext .tb{position:absolute;left:4vw;right:4vw;top:8.4vw;bottom:4vw;display:grid;grid-template-columns:1fr 1fr;gap:0 3vw}
+#ext .tb table{width:100%;border-collapse:collapse;font-size:1.55vw}
+#ext .tb th{font-size:1.1vw;color:#93a3b5;font-weight:600;text-align:center;padding:.3vw}
+#ext .tb th:nth-child(2){text-align:left}
+#ext .tb td{padding:.38vw .3vw;border-bottom:1px solid rgba(255,255,255,.07);text-align:center}
+#ext .tb td.n{text-align:left;font-weight:700;white-space:nowrap;max-width:16vw;overflow:hidden;text-overflow:ellipsis}
+#ext .tb td.n img{width:1.9vw;height:1.9vw;object-fit:contain;vertical-align:middle;margin-right:.7vw}
+#ext .tb td.p{color:#93a3b5;width:2.4vw}
+#ext .tb td.pts{font-weight:800;color:#fba43a}
+/* horóscopo */
+#ext .hs{position:absolute;left:4vw;right:4vw;top:8.6vw;bottom:4.4vw;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.6vw}
+#ext .sg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:1.4vw;padding:1.5vw 1.8vw;display:flex;gap:1.6vw;min-height:0}
+#ext .sg .sb{flex:0 0 6.4vw;height:6.4vw;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3.6vw;background:linear-gradient(135deg,#fba43a,#f26b2a 55%,#d2343f)}
+#ext .sg .tx{min-width:0;display:flex;flex-direction:column}
+#ext .sg b{font-size:2.6vw;font-weight:800}
+#ext .sg b small{font-size:1.2vw;font-weight:500;color:#93a3b5;margin-left:.8vw}
+#ext .sg p{font-size:1.95vw;color:#dfe6ee;line-height:1.32;margin-top:.5vw;overflow:hidden}
+#ext .sg .ex{font-size:1.2vw;color:#fba43a;margin-top:auto;padding-top:.4vw;font-weight:700}
 #info{position:fixed;right:10px;bottom:8px;font-size:12px;color:rgba(255,255,255,.35);display:none}
 </style>
 </head>
@@ -46,7 +97,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:sys
  <button id="salvar">Salvar</button>
 </div>
 <div id="rel"><div class="h" id="rel-h"></div><div class="d" id="rel-d"></div><div class="c" id="rel-c"></div></div>
-<div id="relt"><div class="h" id="relt-h"></div><div class="d" id="relt-d"></div><div class="bar"></div><div class="c" id="relt-c"></div><div class="mk">Cine<span>mídia</span></div></div>
+<div id="ext"></div>
 <div id="info"></div>
 <script>
 "use strict";
@@ -95,7 +146,7 @@ async function buscarPlaylist() {
     if (!r.ok) throw new Error(r.status);
     var j = await r.json(); PL = j; ls("tv_pl", JSON.stringify(j));
   } catch (e) { var c = ls("tv_pl"); if (c && !PL) PL = JSON.parse(c); }
-  if (PL) { baixar(); limpar(); desenharRel(); buscarClima(); }
+  if (PL) { baixar(); limpar(); desenharRel(); buscarClima(); buscarDados(); }
 }
 
 // ---------- cache das mídias ----------
@@ -127,8 +178,11 @@ async function fonte(it) {
 // ---------- reprodução ----------
 function proximo() {
   clearTimeout(timerImg);
-  if (relTela() && Date.now() - ultRel >= Math.max(1, PL.info.cada || 3) * 60000) { mostrarRelTela(); return; }
+  if (extAtivo) return;
   var validos = PL ? PL.itens.filter(vale) : [];
+  var ex = ultFoiExtra && validos.length ? null : extraDevido();
+  ultFoiExtra = false;
+  if (ex) { mostrarExtra(ex); return; }
   if (!validos.length) { limparPalco(); if (PL && PL.itens) msg(PL.itens.length ? "Nada programado para este horário." : "Aguardando programação..."); setTimeout(proximo, 15000); return; }
   pos = pos % validos.length;
   var it = validos[pos]; pos++;
@@ -183,26 +237,12 @@ async function buscarClima() {
   } catch (e) { if (!CLIMA) { try { CLIMA = JSON.parse(ls("tv_clima") || "null"); } catch (e2) { } } }
   desenharRel();
 }
-var ultRel = Date.now(), relTimer = null;
-function relTela() { return !!(PL && PL.info && PL.info.modo === "tela"); }
 function horaTxt(d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
 function dataTxt(d) { var dt = ""; try { dt = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); } catch (e) { dt = d.getDate() + "/" + (d.getMonth() + 1); } return dt.charAt(0).toUpperCase() + dt.slice(1); }
-function desenharRelTela() {
-  var inf = PL.info, d = new Date();
-  $("relt-h").textContent = horaTxt(d); $("relt-d").textContent = dataTxt(d);
-  if (CLIMA && CLIMA.lat === inf.lat) { var c = climaTxt(CLIMA); $("relt-c").innerHTML = '<span class="e">' + c[0] + '</span><span class="t">' + CLIMA.temp + '°<small>' + (c[1] ? c[1] + " · " : "") + String(inf.cidade || "").replace(/[<>&]/g, "") + '</small></span>'; $("relt-c").style.display = "flex"; }
-  else $("relt-c").style.display = "none";
-}
-function mostrarRelTela() {
-  ultRel = Date.now(); desenharRelTela(); semMsg(); $("relt").className = "on";
-  var p = $("palco"); if (p.firstChild && p.firstChild.pause) try { p.firstChild.pause(); } catch (e) { }
-  clearTimeout(relTimer);
-  relTimer = setTimeout(function () { ultRel = Date.now(); proximo(); setTimeout(function () { $("relt").className = ""; }, 400); }, Math.max(3, PL.info.dur || 10) * 1000);
-}
 function desenharRel() {
   var inf = PL && PL.info, box = $("rel");
-  if ($("relt").className === "on" && inf) desenharRelTela();
-  if (!inf || inf.modo === "tela") { box.style.display = "none"; return; }
+  if (extAtivo && extAtivo.tipo === "hora" && inf) desenharHora();
+  if (!inf || inf.modo === "tela" || !naJanela(inf)) { box.style.display = "none"; return; }
   var d = new Date();
   $("rel-h").textContent = horaTxt(d);
   $("rel-d").textContent = dataTxt(d);
@@ -212,6 +252,159 @@ function desenharRel() {
 }
 setInterval(desenharRel, 10000);
 setInterval(buscarClima, 5 * 60000);
+
+// ---------- conteúdos extras (hora em tela cheia, notícias, futebol, horóscopo) ----------
+var ULT = {}, GIRO = { noticias: 0, futebol: 0, horoscopo: 0 }, DADOS = { noticias: null, futebol: null }, DADOS_EM = { noticias: 0, futebol: 0 };
+var extAtivo = null, extTimer = null, extGiro = null, ultFoiExtra = false;
+try { DADOS.noticias = JSON.parse(ls("tv_not") || "null"); DADOS.futebol = JSON.parse(ls("tv_fut") || "null"); } catch (e) { }
+function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function hmNum(s) { var p = String(s).split(":"); return (+p[0]) * 60 + (+p[1]); }
+function naJanela(x) {
+  var d = new Date();
+  if (x.dias && x.dias.length && x.dias.indexOf(d.getDay()) < 0) return false;
+  if (x.de && x.ate) {
+    var a = d.getHours() * 60 + d.getMinutes(), i = hmNum(x.de), f = hmNum(x.ate);
+    if (i < f) { if (a < i || a >= f) return false; } else { if (a < i && a >= f) return false; }
+  }
+  return true;
+}
+function listaExtras() {
+  var l = [];
+  if (PL && PL.info && PL.info.modo === "tela") { var h = { tipo: "hora" }; for (var k in PL.info) h[k] = PL.info[k]; l.push(h); }
+  ((PL && PL.extras) || []).forEach(function (x) { l.push(x); });
+  return l;
+}
+function temDados(x) {
+  if (x.tipo === "noticias") { var n = DADOS.noticias; return !!(n && n.f === x.fonte && n.itens && n.itens.length); }
+  if (x.tipo === "futebol") { var f = DADOS.futebol; return !!(f && ((f.jogos && f.jogos.length) || (f.tabela && f.tabela.length))); }
+  return true;
+}
+function extraDevido() {
+  var agora = Date.now(), melhor = null, nota = 0;
+  listaExtras().forEach(function (x, i) {
+    if (ULT[x.tipo] == null) ULT[x.tipo] = agora - i * 20000;
+    var atraso = (agora - ULT[x.tipo]) / (Math.max(1, x.cada || 3) * 60000);
+    if (atraso >= 1 && naJanela(x) && temDados(x) && atraso > nota) { nota = atraso; melhor = x; }
+  });
+  return melhor;
+}
+function mostrarExtra(x) {
+  ULT[x.tipo] = Date.now(); extAtivo = x; semMsg();
+  var p = $("palco"); if (p.firstChild && p.firstChild.pause) try { p.firstChild.pause(); } catch (e) { }
+  clearTimeout(extTimer); clearInterval(extGiro);
+  var dur = Math.max(5, x.dur || 10) * 1000;
+  if (x.tipo === "hora") desenharHora();
+  else if (x.tipo === "noticias") desenharNoticias(x, dur);
+  else if (x.tipo === "futebol") desenharFutebol();
+  else if (x.tipo === "horoscopo") desenharHoroscopo();
+  $("ext").className = "on";
+  extTimer = setTimeout(function () {
+    clearInterval(extGiro); extAtivo = null; ultFoiExtra = true; proximo();
+    setTimeout(function () { if (!extAtivo) $("ext").className = ""; }, 400);
+  }, dur);
+}
+var MARCA = '<div class="mk">Cine<span>mídia</span></div>';
+function cabecalho(titulo, sub) { return '<div class="cab"><b>' + titulo + '</b>' + (sub ? '<span>' + sub + '</span>' : "") + '</div>'; }
+
+// hora
+function desenharHora() {
+  var inf = PL.info, d = new Date(), c = "";
+  if (CLIMA && CLIMA.lat === inf.lat) { var w = climaTxt(CLIMA); c = '<div class="c"><span class="e">' + w[0] + '</span><span class="t">' + CLIMA.temp + '°<small>' + (w[1] ? w[1] + " · " : "") + escH(inf.cidade || "") + '</small></span></div>'; }
+  $("ext").innerHTML = '<div class="hora"><div class="h">' + horaTxt(d) + '</div><div class="d">' + dataTxt(d) + '</div><div class="bar"></div>' + c + '</div>' + MARCA;
+}
+
+// notícias
+function haQuanto(t) { if (!t) return ""; var m = Math.round((Date.now() - t) / 60000); if (m < 1) return "agora"; if (m < 60) return "há " + m + " min"; if (m < 1440) return "há " + Math.round(m / 60) + " h"; return ""; }
+function desenharNoticias(x, dur) {
+  var its = DADOS.noticias.itens, n = Math.max(1, Math.min(its.length, Math.floor(dur / 8000))), passo = dur / n, k = 0;
+  var um = function () {
+    var it = its[GIRO.noticias % its.length]; GIRO.noticias++;
+    var dots = n > 1 ? '<div class="dots">' + Array.apply(null, Array(n)).map(function (_, i) { return '<i class="' + (i === k ? "on" : "") + '"></i>'; }).join("") + '</div>' : "";
+    $("ext").innerHTML = '<div class="nt' + (it.img ? "" : " sem") + '">' + (it.img ? '<div class="nt-img" style="background-image:url(\'' + encodeURI(it.img).replace(/'/g, "%27") + '\')"></div>' : "") +
+      '<div class="nt-tx"><span class="tag">NOTÍCIAS</span><h1>' + escH(it.t) + '</h1>' + (it.r && it.r !== it.t ? '<p>' + escH(it.r) + '</p>' : "") +
+      '<div class="ft">Fonte: ' + escH(DADOS.noticias.fonte || "Agência Brasil") + (haQuanto(it.d) ? " · " + haQuanto(it.d) : "") + '</div></div></div>' + dots + MARCA;
+    k++;
+  };
+  um();
+  if (n > 1) extGiro = setInterval(function () { if (k >= n) return clearInterval(extGiro); var el = document.querySelector("#ext .nt"); if (el) el.className += " sai"; setTimeout(um, 450); }, passo);
+}
+
+// futebol
+var DSEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+function placar(j) {
+  if (j.st === "in") return '<div class="pl in">' + escH(j.c.g) + ' × ' + escH(j.f.g) + '<small>● AO VIVO ' + escH(j.det && j.det !== "0'" ? j.det : "") + '</small></div>';
+  if (j.st === "post") return '<div class="pl">' + escH(j.c.g) + ' × ' + escH(j.f.g) + '<small>Encerrado</small></div>';
+  var d = new Date(j.d), dia = DSEM[d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+  return '<div class="pl pre">' + (j.tbd ? "A definir" : horaTxt(d)) + '<small>' + dia + '</small></div>';
+}
+function tmH(t, lado) { return '<div class="tm ' + lado + '">' + (t.logo ? '<img src="' + escH(t.logo) + '" alt="">' : "") + '<span>' + escH(t.n) + '</span></div>'; }
+function desenharFutebol() {
+  var f = DADOS.futebol, jogos = (f.jogos || []).slice(0, 10), tab = f.tabela || [];
+  var comecou = tab.some(function (t) { return t.j > 0; });
+  var verTabela = (comecou && tab.length && (GIRO.futebol % 2 === 1 || !jogos.length)) || !jogos.length;
+  GIRO.futebol++;
+  if (verTabela && tab.length) {
+    var col = function (a) { return '<table><tr><th></th><th>Time</th><th>P</th><th>J</th><th>V</th><th>SG</th></tr>' + a.map(function (t) { return '<tr><td class="p">' + t.p + '</td><td class="n">' + (t.logo ? '<img src="' + escH(t.logo) + '" alt="">' : "") + escH(t.n) + '</td><td class="pts">' + t.pts + '</td><td>' + t.j + '</td><td>' + t.v + '</td><td>' + (t.sg > 0 ? "+" : "") + t.sg + '</td></tr>'; }).join("") + '</table>'; };
+    $("ext").innerHTML = cabecalho("⚽ " + escH(f.liga || "Brasileirão"), "Classificação") + '<div class="tb">' + col(tab.slice(0, 10)) + col(tab.slice(10, 20)) + '</div>' + MARCA;
+    return;
+  }
+  var vivo = jogos.some(function (j) { return j.st === "in"; }), todosFim = jogos.every(function (j) { return j.st === "post"; });
+  var sub = vivo ? '<span class="vivo">● AO VIVO</span>' : todosFim ? "Resultados da rodada" : (comecou ? "Próximos jogos" : "Primeira rodada");
+  $("ext").innerHTML = cabecalho("⚽ " + escH(f.liga || "Brasileirão"), sub) + '<div class="fut">' + jogos.map(function (j) { return '<div class="jg">' + tmH(j.c, "c") + placar(j) + tmH(j.f, "f") + '</div>'; }).join("") + '</div>' + MARCA;
+}
+
+// horóscopo (textos próprios, sorteados por dia e signo)
+var SIGNOS = [["Áries", "♈", "21/03 a 19/04"], ["Touro", "♉", "20/04 a 20/05"], ["Gêmeos", "♊", "21/05 a 20/06"], ["Câncer", "♋", "21/06 a 22/07"], ["Leão", "♌", "23/07 a 22/08"], ["Virgem", "♍", "23/08 a 22/09"], ["Libra", "♎", "23/09 a 22/10"], ["Escorpião", "♏", "23/10 a 21/11"], ["Sagitário", "♐", "22/11 a 21/12"], ["Capricórnio", "♑", "22/12 a 19/01"], ["Aquário", "♒", "20/01 a 18/02"], ["Peixes", "♓", "19/02 a 20/03"]];
+var HS_A = ["O dia favorece conversas francas e decisões práticas.", "Boas notícias podem chegar de quem você menos espera.", "A energia está alta: aproveite para tirar planos do papel.", "Vá com calma, o ritmo mais lento vai trazer bons resultados.", "Um encontro casual pode abrir portas interessantes.", "É um bom momento para organizar as finanças.", "Sua criatividade está em alta e chama atenção.", "Pequenas vitórias hoje vão animar o resto da semana.", "Confie na sua intuição antes de dizer sim.", "O dia pede paciência com quem está por perto.", "Uma ideia antiga ganha nova força agora.", "Você vai se destacar resolvendo um problema rápido.", "Momento bom para fazer as pazes e virar a página.", "Surpresas leves deixam o dia mais divertido.", "Cuide da saúde: água, descanso e uma boa refeição.", "Um convite pode mudar seus planos para melhor.", "O foco vai render mais do que a pressa.", "Dia ótimo para aprender algo novo.", "Seu bom humor contagia quem está ao seu lado.", "Há sorte nas coisas simples: repare nos detalhes.", "Uma conversa sincera resolve o que estava pendente.", "Bom momento para rever prioridades e cortar excessos.", "Sua dedicação vai ser notada por alguém importante.", "Dia de movimento: saia da rotina, nem que seja um pouco.", "A família ou os amigos trazem boas energias.", "Evite discussões bobas e guarde energia para o que importa.", "Um gesto de gentileza volta em dobro hoje.", "Planeje com cuidado antes de gastar.", "Você está mais confiante e isso abre caminhos.", "Tempo bom para fortalecer laços e parcerias."];
+var HS_B = ["No amor, demonstre o que sente.", "No trabalho, uma parceria rende frutos.", "Brinde às pequenas conquistas.", "Reserve um tempo só para você.", "Dinheiro: prefira o seguro ao arriscado.", "Ligue para alguém de quem sente falta.", "Aceite ajuda, ela vem na hora certa.", "Uma boa conversa com os amigos renova as energias.", "Aposte na sua simpatia.", "Organize a agenda e ganhe tempo.", "Evite promessas que não pode cumprir.", "Descanse bem à noite.", "Diga sim ao que te faz bem.", "Um passeio curto clareia as ideias.", "Comemore com quem torce por você.", "Escute mais do que fala hoje.", "Bom dia para um encontro especial.", "Capriche no visual, você vai se sentir ótimo.", "Cuidado com compras por impulso.", "Seja leve: nem tudo precisa ser resolvido hoje."];
+var HS_COR = ["azul", "verde", "laranja", "amarelo", "branco", "vermelho", "lilás", "dourado", "rosa", "prata", "vinho", "turquesa"];
+function hsh(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function desenharHoroscopo() {
+  var d = new Date(), dia = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), g = GIRO.horoscopo % 3; GIRO.horoscopo++;
+  var cards = SIGNOS.slice(g * 4, g * 4 + 4).map(function (s) {
+    var h = hsh(dia + s[0]), h2 = hsh(s[0] + dia + "b");
+    return '<div class="sg"><div class="sb">' + s[1] + '</div><div class="tx"><b>' + s[0] + '<small>' + s[2] + '</small></b><p>' + HS_A[h % HS_A.length] + " " + HS_B[h2 % HS_B.length] + '</p><div class="ex">Número da sorte: ' + (h2 % 60 + 1) + ' · Cor: ' + HS_COR[(h >>> 8) % HS_COR.length] + '</div></div></div>';
+  }).join("");
+  $("ext").innerHTML = cabecalho("✨ Horóscopo do dia", dataTxt(d)) + '<div class="hs">' + cards + '</div>' + MARCA;
+}
+
+// dados de notícias e futebol (pelo porteiro), com cópia guardada para ficar sem internet
+async function buscarDados() {
+  if (!PL || !PL.api) return;
+  var ex = PL.extras || [], agora = Date.now();
+  for (var i = 0; i < ex.length; i++) {
+    var x = ex[i];
+    try {
+      if (x.tipo === "noticias") {
+        var n = DADOS.noticias;
+        if (n && n.f === x.fonte && agora - DADOS_EM.noticias < 15 * 60000) continue;
+        var j = await (await fetch(PL.api + "?conteudo=noticias&fonte=" + encodeURIComponent(x.fonte || "ultimasnoticias") + "&t=" + agora, { cache: "no-store" })).json();
+        if (j.itens && j.itens.length) { j.f = x.fonte; DADOS.noticias = j; DADOS_EM.noticias = agora; ls("tv_not", JSON.stringify(j)); j.itens.forEach(function (it) { if (it.img) { var im = new Image(); im.src = it.img; } }); }
+      } else if (x.tipo === "futebol") {
+        var f = DADOS.futebol, vivo = f && (f.jogos || []).some(function (g) { return g.st === "in"; });
+        if (f && agora - DADOS_EM.futebol < (vivo ? 2 : 10) * 60000) continue;
+        var k = await futebolESPN();
+        if ((k.jogos && k.jogos.length) || (k.tabela && k.tabela.length)) { DADOS.futebol = k; DADOS_EM.futebol = agora; ls("tv_fut", JSON.stringify(k)); }
+      }
+    } catch (e) { }
+  }
+}
+async function futebolESPN() {
+  var base = "https://site.api.espn.com/apis/", logo = function (u) { return u ? "https://a.espncdn.com/combiner/i?img=" + String(u).replace(/^https:\/\/a\.espncdn\.com/, "").replace(/[^A-Za-z0-9\/._-]/g, "") + "&w=96&h=96" : ""; };
+  var rs = await Promise.all([fetch(base + "site/v2/sports/soccer/bra.1/scoreboard", { cache: "no-store" }).then(function (r) { return r.json(); }), fetch(base + "v2/sports/soccer/bra.1/standings", { cache: "no-store" }).then(function (r) { return r.json(); }).catch(function () { return {}; })]);
+  var out = { liga: "Brasileirão Série A", jogos: [], tabela: [], t: Date.now() };
+  (rs[0].events || []).forEach(function (ev) {
+    var cp = ev.competitions && ev.competitions[0]; if (!cp) return;
+    var time = function (ha) { var c = cp.competitors.filter(function (x) { return x.homeAway === ha; })[0] || {}, tm = c.team || {}; return { n: tm.shortDisplayName || tm.displayName || "", logo: logo(tm.logo), g: c.score != null ? String(c.score) : "" }; };
+    var st = (ev.status && ev.status.type) || {};
+    out.jogos.push({ d: ev.date, st: st.state || "pre", det: (ev.status && ev.status.displayClock) || "", tbd: /TBD/.test(st.detail || ""), c: time("home"), f: time("away") });
+  });
+  var en = (rs[1].children && rs[1].children[0] && rs[1].children[0].standings && rs[1].children[0].standings.entries) || [];
+  en.forEach(function (e) { var v = {}; (e.stats || []).forEach(function (s) { v[s.name] = s.value; }); var tm = e.team || {}; out.tabela.push({ p: v.rank || 0, n: tm.shortDisplayName || tm.displayName || "", logo: logo(tm.logos && tm.logos[0] && tm.logos[0].href), pts: v.points || 0, j: v.gamesPlayed || 0, v: v.wins || 0, sg: v.pointDifferential || 0 }); });
+  out.tabela.sort(function (a, b) { return a.p - b.p; });
+  return out;
+}
+setInterval(buscarDados, 60000);
 
 // ---------- início ----------
 (async function () {
